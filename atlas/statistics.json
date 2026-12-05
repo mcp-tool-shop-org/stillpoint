@@ -128,8 +128,8 @@
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 4,
-        "lines": 10,
+        "commits": 2,
+        "lines": 6,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -224,12 +224,12 @@
       },
       {
         "commits": 9,
-        "lines": 1311,
+        "lines": 1307,
         "path": "atlas/page.json"
       },
       {
         "commits": 9,
-        "lines": 3073,
+        "lines": 3146,
         "path": "atlas/statistics.json"
       },
       {
@@ -243,8 +243,8 @@
         "path": "codecov.yml"
       },
       {
-        "commits": 5,
-        "lines": 1242,
+        "commits": 3,
+        "lines": 986,
         "path": "package-lock.json"
       },
       {
@@ -253,8 +253,8 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 6,
-        "lines": 5454,
+        "commits": 4,
+        "lines": 6881,
         "path": "site/package-lock.json"
       },
       {
@@ -268,9 +268,17 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-11-12T01:00:06.047Z",
+  "generatedAt": "2026-12-05T18:47:18.497Z",
   "generatedFrom": {
-    "commit": "f48cddc2963dd77518f8ffb8ea280daf61fe112f"
+    "commit": "74a73b8833f962cb739767092aff4c93a2503ef8"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
   },
   "pairs": [
     {
@@ -354,16 +362,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-11-11T17:45:59-05:00",
+    "headDate": "2026-12-05T13:25:05-05:00",
     "inScopeFiles": 129,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 17,
+    "qualifyingCommits": 15,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-15T22:45:59.000Z",
+    "since": "2026-06-08T18:25:05.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
