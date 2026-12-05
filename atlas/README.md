@@ -1,14 +1,14 @@
 # stillpoint: how it works
 
-Mapped at 2026-11-12 from commit f48cddc by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 74a73b8 by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (26 files), CSS (3), JavaScript (3), Rust (2), Astro (1), HTML (1) and PowerShell (1). Work enters through 3 doors; the busiest is CI, which reaches 2 parts. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).
 
-## What changed since 2026-11-11 (c629ce3)
+## What changed since 2026-11-12 (f48cddc)
 
-Nothing structural changed since 2026-11-11; 1 file changed content.
+Nothing structural changed since 2026-11-12; 2 files changed content.
 
 ## What comes in
 
@@ -64,7 +64,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .claude/, .github/, the repository root and site/. Nothing in this repository writes to them.
+People write .github/, the repository root and site/. Nothing in this repository writes to them. The data in .claude/ is written by no code this map names.
 
 ## Where to start
 
