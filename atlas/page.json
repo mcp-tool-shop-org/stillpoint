@@ -31,21 +31,23 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 1,
+      "assigned": 0,
+      "changed": 2,
       "moved": 0,
-      "parts": 1,
-      "removed": 0
+      "parts": 2,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 1 file changed content.",
+        "sentence": "Nothing structural changed since 2026-11-12; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "c629ce3d7eb268727d6c957c84fea3635d206da7",
-      "generatedAt": "2026-11-11T22:45:55.620Z"
+      "commit": "f48cddc2963dd77518f8ffb8ea280daf61fe112f",
+      "generatedAt": "2026-11-12T01:00:06.047Z"
     },
     "unchanged": true
   },
@@ -54,7 +56,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "f48cddc2963dd77518f8ffb8ea280daf61fe112f",
+  "commit": "74a73b8833f962cb739767092aff4c93a2503ef8",
   "defaultBranch": "main",
   "derived": "7 parts, mostly TypeScript (26 files), CSS (3), JavaScript (3), Rust (2), Astro (1), HTML (1) and PowerShell (1). Work enters through 3 doors; the busiest is CI, which reaches 2 parts. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
   "doors": [
@@ -163,7 +165,7 @@
   "duplicatesLead": null,
   "duplicatesNote": [],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "place": "apps/desktop/msix/Assets/",
@@ -184,7 +186,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-11-12T01:00:06.047Z",
+  "generatedAt": "2026-12-05T18:47:18.497Z",
   "limits": [
     "2 writes and 12 reads go to a path their caller passes, not to this repository.",
     "4 test files under `packages/server/src/` are not run by CI on Linux, where the shell expands `**` as one directory level.",
