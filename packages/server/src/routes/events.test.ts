@@ -126,25 +126,26 @@ describe("GET /api/events — MAX_SSE limit → 503 on 11th connection", () => {
   let url: string;
   let close: () => Promise<void>;
   const controllers: AbortController[] = [];
+  const heldResponses: Response[] = [];
 
   before(async () => {
     const state = new RegulatorState();
     const engine = makeMockEngine();
     ({ url, close } = await startServer(engine, state));
 
-    // Open 10 SSE connections and hold them open
-    for (let i = 0; i < 10; i++) {
+    // Open 10 SSE connections and hold their Response objects so GC cannot
+    // close an unread stream before the 11th connection is tested.
+    const opened = Array.from({ length: 10 }, () => {
       const controller = new AbortController();
       controllers.push(controller);
-      // Fire-and-forget: start the fetch but don't await it
-      // We just need the connection to be established on the server side.
-      fetch(`${url}/api/events`, {
+      return fetch(`${url}/api/events`, {
         signal: controller.signal,
         headers: { Accept: "text/event-stream" },
-      }).catch(() => {/* AbortError expected on cleanup */});
-    }
-    // Give the server a moment to register all 10 connections
-    await new Promise((resolve) => setTimeout(resolve, 100));
+      }).then((res) => {
+        heldResponses.push(res);
+      });
+    });
+    await Promise.all(opened);
   });
 
   after(async () => {
@@ -152,6 +153,7 @@ describe("GET /api/events — MAX_SSE limit → 503 on 11th connection", () => {
     for (const controller of controllers) {
       controller.abort();
     }
+    heldResponses.length = 0;
     // Give the server time to process the close events before shutting down
     await new Promise((resolve) => setTimeout(resolve, 50));
     await close();

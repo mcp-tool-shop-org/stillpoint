@@ -160,11 +160,23 @@ export function scanCustomSounds(): AmbientSound[] {
       .sort()
       .map((f) => {
         const stem = f.replace(/\.wav$/i, "");
-        const overrides = meta[stem] ?? {};
+        const rawOverride = Object.hasOwn(meta, stem) ? meta[stem] : undefined;
+        const overrides =
+          typeof rawOverride === "object" && rawOverride !== null && !Array.isArray(rawOverride)
+            ? rawOverride
+            : {};
+        const name =
+          typeof overrides.name === "string" && overrides.name.trim().length > 0
+            ? overrides.name
+            : kebabToTitle(stem);
+        const category =
+          typeof overrides.category === "string" && overrides.category.trim().length > 0
+            ? overrides.category
+            : "Custom";
         return {
           id: `custom:${stem}`,
-          name: overrides.name ?? kebabToTitle(stem),
-          category: overrides.category ?? "Custom",
+          name,
+          category,
         };
       });
     const seen = new Set<string>();
@@ -188,7 +200,7 @@ export function scanCustomSounds(): AmbientSound[] {
 export function soundAssetRef(sound: AmbientSound): string {
   if (sound.id.startsWith("custom:")) {
     const filename = sound.id.slice("custom:".length);
-    if (filename.includes("/") || filename.includes("\\") || filename.includes("..")) {
+    if (!filename || filename.includes("/") || filename.includes("\\") || filename.includes("..") || filename.includes("\0")) {
       throw new Error(`Invalid custom sound id: ${sound.id}`);
     }
     const base = getCustomPath().replace(/\\/g, "/");

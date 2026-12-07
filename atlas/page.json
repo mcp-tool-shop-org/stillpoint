@@ -30,35 +30,58 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 4,
       "assigned": 0,
-      "changed": 2,
+      "changed": 18,
       "moved": 0,
-      "parts": 2,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI now also runs packages/server/src/__tests__/domain-fuzz.test.ts.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "packages/server/src/__tests__/domain-fuzz.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`23 7 * * 1`), Monday at 07:23 UTC; or by hand. It runs no file this map can see.",
+        "subjects": [
+          ".github/workflows/scorecard.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "packages/ui/tsconfig.json is now also read by CONTRIBUTING.md.",
+        "subjects": [
+          "packages/ui/tsconfig.json",
+          "CONTRIBUTING.md"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-12; 2 files changed content.",
+        "sentence": "4 files added and 18 changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "f48cddc2963dd77518f8ffb8ea280daf61fe112f",
-      "generatedAt": "2026-11-12T01:00:06.047Z"
+      "commit": "74a73b8833f962cb739767092aff4c93a2503ef8",
+      "generatedAt": "2026-12-05T18:47:18.497Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "74a73b8833f962cb739767092aff4c93a2503ef8",
+  "commit": "105ce950360828af28f853fbcc2ee002452daa6b",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly TypeScript (26 files), CSS (3), JavaScript (3), Rust (2), Astro (1), HTML (1) and PowerShell (1). Work enters through 3 doors; the busiest is CI, which reaches 2 parts. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
+  "derived": "7 parts, mostly TypeScript (27 files), CSS (3), JavaScript (3), Rust (2), Astro (1), HTML (1) and PowerShell (1). Work enters through 4 doors; the busiest is CI, which reaches 2 parts. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
   "doors": [
     {
       "checks": [],
@@ -73,7 +96,7 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 8
+          "files": 9
         },
         {
           "boundary": "ui",
@@ -82,13 +105,14 @@
         }
       ],
       "runs": [
+        "packages/server/src/__tests__/domain-fuzz.test.ts",
         "packages/server/src/routes/api.test.ts",
         "packages/server/src/routes/events.test.ts",
         "packages/ui/src/",
         "packages/ui/vite.config.ts"
       ],
-      "runsCount": 4,
-      "runsMore": 1,
+      "runsCount": 5,
+      "runsMore": 9,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -128,6 +152,29 @@
       "triggers": [
         "on a pull request touching 2 paths",
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`23 7 * * 1`), Monday at 07:23 UTC",
         "or by hand"
       ]
     },
@@ -186,7 +233,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:47:18.497Z",
+  "generatedAt": "2026-12-07T22:23:24.359Z",
   "limits": [
     "2 writes and 12 reads go to a path their caller passes, not to this repository.",
     "4 test files under `packages/server/src/` are not run by CI on Linux, where the shell expands `**` as one directory level.",
@@ -207,27 +254,17 @@
   "readers": [],
   "repo": "mcp-tool-shop-org/stillpoint",
   "sequences": [],
-  "startBeside": [
-    {
-      "files": [
-        "packages/server/src/routes/events.ts"
-      ],
-      "from": "packages/server/src/server.ts"
-    }
-  ],
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "packages/server/src/server.ts",
-    "packages/server/src/routes/api.ts",
     "packages/server/src/preset-store.ts",
     "packages/server/src/state.ts"
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 6,
+  "testFiles": 7,
   "testedBy": {
-    "server": 5,
+    "server": 6,
     "ui": 0
   },
   "testedCodeParts": 2,
