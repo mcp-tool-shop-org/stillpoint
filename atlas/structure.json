@@ -44,6 +44,10 @@
           "path": ".github/workflows/pages.yml"
         },
         {
+          "hash": "2b6a2747c7441f8bba17a2233a22e03bd6d929ea59f0c3c0371e53860210a813",
+          "path": ".github/workflows/release.yml"
+        },
+        {
           "hash": "e23392dbc4bfe2e0de580fded032f01f887646e73dcd0024e2b6a1f1483e56da",
           "path": ".github/workflows/scorecard.yml"
         }
@@ -153,15 +157,15 @@
           "path": "apps/desktop/msix/gen-assets.mjs"
         },
         {
-          "hash": "c197e5e6929904554f24612bd2c46dbe83de3c35e6cfd1519cd73a15758d4f0b",
+          "hash": "612ae00f6a3cfbead806879f88741d9c5d88645a82a0473514e42c99812da146",
           "path": "apps/desktop/package.json"
         },
         {
-          "hash": "1db52fcc220c8c1b7f4f8bbda788f917a4374e5d22fee04c840069b8dcb5bc3a",
+          "hash": "1e24671b2ccb213304e169af94db386767cde6bb9c773d580ff9f52ed1899bb4",
           "path": "apps/desktop/src-tauri/Cargo.lock"
         },
         {
-          "hash": "8717ec7eee9e0e73a3786061102b3eca1144a29b129a6784ca2404abbc3670cf",
+          "hash": "350589609ce2cbabb21d1d91d2d123b94210f200fff4c831189cfb05e48cda9b",
           "path": "apps/desktop/src-tauri/Cargo.toml"
         },
         {
@@ -221,7 +225,7 @@
           "sequences": []
         },
         {
-          "hash": "90b4352c0cfa4465fd31ef97372bdb3f6b8c860770b7f1e82401ece844117288",
+          "hash": "48613e7c0e296c910dde64e6be05070d1eee39bdd5bdf64a750e51c32152589d",
           "path": "apps/desktop/src-tauri/tauri.conf.json"
         }
       ],
@@ -255,7 +259,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "580bbfd4bffe9e2a0c0d7bfd1d085872599aefe83bd1365e02410dda3a50f59a",
+          "hash": "f5e801ceba8e345ff794e22f4b9e74ef8f6d34fe6d3d3dc7e8ab193ef4d00808",
           "path": "CHANGELOG.md"
         },
         {
@@ -315,11 +319,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "92ec2a46912c2896ecfc3edab086d33db47ba0a268a6290af477bb62a11c57d9",
+          "hash": "a82d6fb926e40998a895ec0e597bd0e2192a352ef57acddbb73e97eab454c51a",
           "path": "package-lock.json"
         },
         {
-          "hash": "644dbdf0f7e1673779242cdb092a37634dd5c24e9cb3f9f8842d4a75f08d2b6a",
+          "hash": "9aa4d32a67f39b0ee6019b717c61b55ff19c39124c80e1fb4e3351342a2f59c1",
           "path": "package.json"
         },
         {
@@ -384,7 +388,7 @@
           "path": "packages/server/README.zh.md"
         },
         {
-          "hash": "bac2e2fd3f7f95a8709f3b290c67b49e297dfd7deee9ae78108b2ffbc8a4af73",
+          "hash": "e7c0b7d7a88e64afe404aa088682f70e4ed3707b88d97b92e800035200ba890e",
           "path": "packages/server/package.json"
         },
         {
@@ -1396,7 +1400,7 @@
           "path": "packages/ui/index.html"
         },
         {
-          "hash": "dbe803e725219e6f4320c39b1a861646679d7cfe0b5abe086915fe4e0c49c6a6",
+          "hash": "5aac6e64c18ee933734edf51810f2d3a83ac8b61f00cf82ed46ea11a0de45adc",
           "path": "packages/ui/package.json"
         },
         {
@@ -2362,6 +2366,376 @@
       "usesWorkflowToken": false
     },
     {
+      "checksCount": 1,
+      "commands": [
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "echo",
+            "node"
+          ],
+          "step": "Verify tag matches all workspace and Tauri versions"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install dependencies"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "Test and build workspaces"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "npx"
+          ],
+          "step": "Atlas check"
+        },
+        {
+          "dir": "",
+          "job": "build-windows",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install workspace dependencies"
+        },
+        {
+          "dir": "",
+          "job": "build-windows",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build UI bundle"
+        },
+        {
+          "dir": "",
+          "job": "build-windows",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build Windows Tauri installers (MSI + NSIS)"
+        },
+        {
+          "dir": "",
+          "job": "build-windows",
+          "programs": [
+            "+",
+            "Copy-Item",
+            "Format-Table",
+            "Get-ChildItem",
+            "New-Item",
+            "Out-Null",
+            "Write-Error",
+            "foreach"
+          ],
+          "step": "Stage Windows installers"
+        },
+        {
+          "job": "publish-release",
+          "programs": [
+            "cat",
+            "sha256sum"
+          ],
+          "step": "Generate SHA256SUMS"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
+          "programs": [
+            "cp",
+            "echo",
+            "ls"
+          ],
+          "step": "Stage Sigstore attestation bundle"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
+          "programs": [
+            "1",
+            "echo",
+            "gh",
+            "mktemp",
+            "node",
+            "rm"
+          ],
+          "step": "Extract release notes and publish GitHub Release"
+        }
+      ],
+      "elsewhere": [],
+      "file": ".github/workflows/release.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "verify",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "build-windows",
+          "runsOn": [
+            {
+              "labels": [
+                "windows-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "os": "win32"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [
+        "apps/desktop/src-tauri/gen/schemas"
+      ],
+      "mentions": [
+        {
+          "job": "publish-release",
+          "path": "CHANGELOG.md"
+        },
+        {
+          "job": "verify",
+          "path": "apps/desktop/package.json"
+        },
+        {
+          "job": "verify",
+          "path": "apps/desktop/src-tauri/tauri.conf.json"
+        },
+        {
+          "job": "verify",
+          "path": "package.json"
+        },
+        {
+          "job": "verify",
+          "path": "packages/server/package.json"
+        },
+        {
+          "job": "verify",
+          "path": "packages/ui/package.json"
+        }
+      ],
+      "name": "Release",
+      "permissions": [
+        "attestations:write",
+        "contents:read",
+        "contents:write",
+        "id-token:write"
+      ],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "desktop",
+          "depth": 0,
+          "files": 2
+        },
+        {
+          "boundary": "server",
+          "depth": 0,
+          "files": 10
+        },
+        {
+          "boundary": "ui",
+          "depth": 0,
+          "files": 13
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "job": "build-windows",
+          "matched": true,
+          "path": "apps/desktop/src-tauri/build.rs",
+          "runKind": "executes",
+          "via": "tauri build"
+        },
+        {
+          "job": "build-windows",
+          "matched": true,
+          "path": "apps/desktop/src-tauri/src/main.rs",
+          "runKind": "checks",
+          "via": "tauri build"
+        },
+        {
+          "job": "verify",
+          "path": "packages/server/src/__tests__/domain-fuzz.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "path": "packages/server/src/__tests__/soundscape-engine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "path": "packages/server/src/routes/api.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "path": "packages/server/src/routes/events.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "build-windows",
+          "matched": true,
+          "path": "packages/ui/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "packages/ui/src/",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "build-windows",
+          "matched": true,
+          "path": "packages/ui/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "packages/ui/vite.config.ts",
+          "runKind": "executes",
+          "via": "vite build"
+        }
+      ],
+      "runsCount": 8,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": true
+      },
+      "shellMissed": [
+        {
+          "base": "packages/server/src/",
+          "files": 4,
+          "platform": "linux",
+          "tests": true,
+          "twoStars": true
+        }
+      ],
+      "stages": [],
+      "tests": [
+        {
+          "dir": "packages/server",
+          "files": 4,
+          "job": "verify",
+          "runner": "node --test",
+          "step": "Test and build workspaces",
+          "through": [
+            "npm run verify",
+            "npm test",
+            "npm test (packages/server)"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "event": "push",
+          "tags": [
+            "v*"
+          ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "Swatinem/rust-cache",
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
       "checksCount": 0,
       "commands": [],
       "elsewhere": [],
@@ -2470,7 +2844,6 @@
       },
       "stages": [],
       "triggers": [],
-      "unshipped": true,
       "uses": [],
       "usesWorkflowToken": false
     }
@@ -2496,12 +2869,16 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
-    "tracked": 135
+    "commit": "04ec36d47fdede028a1fd0956d22c9de90887486",
+    "tracked": 136
   },
   "landings": [
     {
       "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
         {
           "by": "packages/server/src/version-alignment.test.ts",
           "call": "readFileSync",
@@ -2619,6 +2996,10 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
+        {
           "by": "packages/server/src/version-alignment.test.ts",
           "call": "readFileSync",
           "confidence": "ast",
@@ -2689,6 +3070,20 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "apps/desktop/src-tauri/tauri.conf.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
+        {
           "by": "packages/server/src/version-alignment.test.ts",
           "call": "readFileSync",
           "confidence": "ast",
@@ -2712,6 +3107,10 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
+        {
           "by": "packages/server/src/version-alignment.test.ts",
           "call": "readFileSync",
           "confidence": "ast",
@@ -2734,6 +3133,10 @@
     },
     {
       "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
         {
           "by": "packages/server/src/version-alignment.test.ts",
           "call": "readFileSync",
@@ -2789,7 +3192,7 @@
       "private": true,
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "stillpoint",
@@ -2797,21 +3200,21 @@
       "private": true,
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "@stillpoint/server",
       "path": "packages/server/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "@stillpoint/ui",
       "path": "packages/ui/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "site",
