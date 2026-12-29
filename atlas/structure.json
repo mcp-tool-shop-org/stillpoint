@@ -153,15 +153,15 @@
           "path": "apps/desktop/msix/gen-assets.mjs"
         },
         {
-          "hash": "c197e5e6929904554f24612bd2c46dbe83de3c35e6cfd1519cd73a15758d4f0b",
+          "hash": "612ae00f6a3cfbead806879f88741d9c5d88645a82a0473514e42c99812da146",
           "path": "apps/desktop/package.json"
         },
         {
-          "hash": "1db52fcc220c8c1b7f4f8bbda788f917a4374e5d22fee04c840069b8dcb5bc3a",
+          "hash": "1e24671b2ccb213304e169af94db386767cde6bb9c773d580ff9f52ed1899bb4",
           "path": "apps/desktop/src-tauri/Cargo.lock"
         },
         {
-          "hash": "8717ec7eee9e0e73a3786061102b3eca1144a29b129a6784ca2404abbc3670cf",
+          "hash": "350589609ce2cbabb21d1d91d2d123b94210f200fff4c831189cfb05e48cda9b",
           "path": "apps/desktop/src-tauri/Cargo.toml"
         },
         {
@@ -221,7 +221,7 @@
           "sequences": []
         },
         {
-          "hash": "90b4352c0cfa4465fd31ef97372bdb3f6b8c860770b7f1e82401ece844117288",
+          "hash": "48613e7c0e296c910dde64e6be05070d1eee39bdd5bdf64a750e51c32152589d",
           "path": "apps/desktop/src-tauri/tauri.conf.json"
         }
       ],
@@ -255,7 +255,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "580bbfd4bffe9e2a0c0d7bfd1d085872599aefe83bd1365e02410dda3a50f59a",
+          "hash": "f5e801ceba8e345ff794e22f4b9e74ef8f6d34fe6d3d3dc7e8ab193ef4d00808",
           "path": "CHANGELOG.md"
         },
         {
@@ -315,11 +315,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "92ec2a46912c2896ecfc3edab086d33db47ba0a268a6290af477bb62a11c57d9",
+          "hash": "a82d6fb926e40998a895ec0e597bd0e2192a352ef57acddbb73e97eab454c51a",
           "path": "package-lock.json"
         },
         {
-          "hash": "644dbdf0f7e1673779242cdb092a37634dd5c24e9cb3f9f8842d4a75f08d2b6a",
+          "hash": "9aa4d32a67f39b0ee6019b717c61b55ff19c39124c80e1fb4e3351342a2f59c1",
           "path": "package.json"
         },
         {
@@ -384,7 +384,7 @@
           "path": "packages/server/README.zh.md"
         },
         {
-          "hash": "bac2e2fd3f7f95a8709f3b290c67b49e297dfd7deee9ae78108b2ffbc8a4af73",
+          "hash": "e7c0b7d7a88e64afe404aa088682f70e4ed3707b88d97b92e800035200ba890e",
           "path": "packages/server/package.json"
         },
         {
@@ -1396,7 +1396,7 @@
           "path": "packages/ui/index.html"
         },
         {
-          "hash": "dbe803e725219e6f4320c39b1a861646679d7cfe0b5abe086915fe4e0c49c6a6",
+          "hash": "5aac6e64c18ee933734edf51810f2d3a83ac8b61f00cf82ed46ea11a0de45adc",
           "path": "packages/ui/package.json"
         },
         {
@@ -2496,7 +2496,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
+    "commit": "aa1fc5bef83887517a31337ba80869fb7c5c06a4",
     "tracked": 135
   },
   "landings": [
@@ -2789,7 +2789,7 @@
       "private": true,
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "stillpoint",
@@ -2797,21 +2797,21 @@
       "private": true,
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "@stillpoint/server",
       "path": "packages/server/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "@stillpoint/ui",
       "path": "packages/ui/package.json",
       "role": "member",
       "roleFrom": "workspaces in package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "site",

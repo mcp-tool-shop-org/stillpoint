@@ -42,9 +42,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 7,
+      "added": 0,
       "assigned": 0,
-      "changed": 22,
+      "changed": 9,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -52,47 +52,23 @@
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "server now imports ui.",
-        "subjects": [
-          "server",
-          "ui"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "the site now imports ui.",
-        "subjects": [
-          "site",
-          "ui"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also runs packages/server/src/__tests__/soundscape-engine.test.ts.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "packages/server/src/__tests__/soundscape-engine.test.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "7 files added and 22 changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-29; 9 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "105ce950360828af28f853fbcc2ee002452daa6b",
-      "generatedAt": "2026-12-07T22:23:24.359Z"
+      "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
+      "generatedAt": "2026-12-29T17:38:25.369Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
+  "commit": "aa1fc5bef83887517a31337ba80869fb7c5c06a4",
   "defaultBranch": "main",
   "derived": "7 parts, mostly TypeScript (30 files), JavaScript (4), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 4 doors; CI and Deploy site to GitHub Pages each reach 2 parts, and CI is followed because it comes first by name. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
   "doors": [
@@ -258,7 +234,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T17:38:25.369Z",
+  "generatedAt": "2026-12-29T21:03:52.747Z",
   "limits": [
     "2 writes and 15 reads go to a path their caller passes, not to this repository.",
     "4 test files under `packages/server/src/` are not run by CI on Linux, where the shell expands `**` as one directory level.",

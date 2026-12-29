@@ -1,17 +1,14 @@
 # stillpoint: how it works
 
-Mapped at 2026-12-29 from commit a940c54 by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit aa1fc5b by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly TypeScript (30 files), JavaScript (4), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 4 doors; CI and Deploy site to GitHub Pages each reach 2 parts, and CI is followed because it comes first by name. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).
 
-## What changed since 2026-12-07 (105ce95)
+## What changed since 2026-12-29 (a940c54)
 
-- server now imports ui.
-- the site now imports ui.
-- CI now also runs packages/server/src/__tests__/soundscape-engine.test.ts.
-- 7 files added and 22 changed content, across 4 parts.
+Nothing structural changed since 2026-12-29; 9 files changed content.
 
 ## What comes in
 

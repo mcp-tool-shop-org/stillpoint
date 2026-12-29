@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- **50-Sound Procedural WebAudio Soundscape Studio (`#53`)** — Full in-browser procedural WebAudio studio spanning all 10 categories, Stereo Spectrum Horizon visualizer, 3 Breathing Regulation Pacers with `prefers-reduced-motion` safety, 6 curated scenes, per-layer Volume/Pan/Tone/Solo/Mute controls, 15s sleep fade-out, saved mixes, and shareable `#mix=` links powering both the GitHub Pages landing experience and `@stillpoint/ui`.
+- **GitHub-exclusive Windows Tauri release pipeline** — Automated `.msi` + NSIS installer builds with `SHA256SUMS` and SLSA build provenance (`.sigstore.json`) attached to GitHub Releases.
+
+### Fixed
+- **Server API reliability (`#53`)** — Resolved 4 `@stillpoint/server` API defects surfaced during end-to-end studio verification.
+- **Site & Handbook harmonization (`#53`)** — Upgraded `@mcptoolshop/site-theme` to `2.4.1` and harmonized all 7 Handbook and Privacy pages with cross-linked navigation and WCAG 2.2 AA contrast.
+
+### Security
+- **OpenSSF Scorecard & Best Practices (`#50`, `#51`, `#52`)** — Remediated OSV advisories, tightened workflow permissions, added fuzzing and Scorecard workflow, and added OpenSSF Best Practices Passing badge.
+
 ## [1.1.0] - 2026-03-29
 
 ### Added
