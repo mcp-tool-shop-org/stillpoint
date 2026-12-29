@@ -4,18 +4,20 @@ export interface Layer {
   soundId: string;
   playbackId: string;
   volume: number;
+  pan?: number;
+  tone?: number;
+  muted?: boolean;
+  solo?: boolean;
 }
 
 export interface TimerState {
-  durationSeconds: number;
-  remainingSeconds: number;
-  active: boolean;
+  endTime: number;
 }
 
 export interface Preset {
   id: string;
   name: string;
-  layers: { soundId: string; volume: number }[];
+  layers: { soundId: string; volume: number; pan?: number; tone?: number }[];
 }
 
 export interface MixerState {
@@ -30,6 +32,7 @@ export interface AmbientSound {
   id: string;
   name: string;
   category: string;
+  tagline?: string;
 }
 
 export interface SoundCatalog {
@@ -44,15 +47,15 @@ export interface DeviceInfo {
   is_default: boolean;
 }
 
-async function post(path: string, body?: object): Promise<unknown> {
+async function request(method: string, path: string, body?: object): Promise<unknown> {
   const res = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error((err as { error: string }).error);
+    throw new Error((err as { error?: string }).error || `HTTP ${res.status}`);
   }
   return res.json();
 }
@@ -75,19 +78,20 @@ export const api = {
     return data;
   },
   getState: () => get<MixerState>("/state"),
-  addLayer: (soundId: string, volume?: number) =>
-    post("/layers/add", { soundId, volume }) as Promise<{ playbackId: string }>,
-  removeLayer: (playbackId: string) =>
-    post("/layers/remove", { playbackId }),
+  addLayer: (soundId: string, volume?: number, fadeMs = 450) =>
+    request("POST", "/layers/add", { soundId, volume, fadeMs }) as Promise<{ playbackId: string }>,
+  removeLayer: (playbackId: string, fadeMs = 260) =>
+    request("POST", "/layers/remove", { playbackId, fadeMs }),
   setLayerVolume: (playbackId: string, level: number) =>
-    post("/layers/volume", { playbackId, level }),
-  stopAll: () => post("/stop-all"),
-  setDevice: (deviceId: string | null) => post("/device", { deviceId }),
-  setMasterVolume: (level: number) => post("/volume/master", { level }),
+    request("POST", "/layers/volume", { playbackId, level }),
+  stopAll: () => request("POST", "/stop-all"),
+  setDevice: (deviceId: string | null) => request("POST", "/device", { deviceId }),
+  setMasterVolume: (level: number) => request("POST", "/volume/master", { level }),
   getPresets: () => get<Preset[]>("/presets"),
-  savePreset: (name: string) => post("/presets", { name }) as Promise<Preset>,
-  loadPreset: (id: string) => post(`/presets/${id}/load`),
-  deletePreset: (id: string) => post(`/presets/${id}/delete`),
-  setTimer: (seconds: number) => post("/timer", { seconds }),
-  cancelTimer: () => post("/timer/cancel"),
+  savePreset: (name: string) => request("POST", "/presets", { name }) as Promise<Preset>,
+  loadPreset: (id: string) => request("POST", `/presets/${encodeURIComponent(id)}/load`),
+  deletePreset: (id: string) => request("DELETE", `/presets/${encodeURIComponent(id)}`),
+  setTimer: (seconds: number) =>
+    request("POST", "/timer", { minutes: Math.max(1, Math.min(480, Math.round(seconds / 60))) }) as Promise<{ endTime: number }>,
+  cancelTimer: () => request("DELETE", "/timer"),
 };

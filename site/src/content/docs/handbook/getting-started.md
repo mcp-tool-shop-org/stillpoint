@@ -5,21 +5,29 @@ sidebar:
   order: 1
 ---
 
-## Prerequisites
+## Try it immediately (no install required)
 
-- **Node.js 20+** — for the server and UI dev server
-- **sonic-runtime binary** — the NativeAOT audio engine ([build instructions](https://github.com/mcp-tool-shop-org/sonic-runtime))
-- **Ambient WAV files** — 50 loop-friendly sounds (see asset setup below)
+Open the live [Interactive Soundscape Studio](/stillpoint/#studio) in any modern browser. All 50 ambient sounds synthesize locally via WebAudio — no downloads, accounts, or native binaries needed.
 
-## Clone and install
+## Local browser studio (Node.js 20+ only)
+
+To run the standalone React Soundscape Studio locally:
 
 ```bash
 git clone https://github.com/mcp-tool-shop-org/stillpoint
 cd stillpoint
 npm install
+npm run dev --workspace=@stillpoint/ui
 ```
 
-This installs dependencies for all three packages (server, UI, desktop).
+Open `http://localhost:5177`. Without the optional local server running, Stillpoint automatically boots in **WebAudio Studio** mode and synthesizes all 50 sounds directly in your browser.
+
+## Optional native audio backend (`sonic-runtime`)
+
+If you want hardware audio output device routing via OpenAL Soft, local REST/SSE automation, or custom `.wav` sound folders, add the optional Node server and `sonic-runtime` binary:
+
+- **sonic-runtime binary** — the NativeAOT audio engine ([build instructions](https://github.com/mcp-tool-shop-org/sonic-runtime))
+- **Ambient WAV files** — 50 loop-friendly sounds (see asset setup below)
 
 ## Asset setup
 

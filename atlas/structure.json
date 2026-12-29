@@ -287,7 +287,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "0fcb4f5ba9098ed476c14fd407587dbe1c85d61a2352200c81952a375f3aedc9",
+          "hash": "e647982740d46340442166ca172105bbad26669318c4471abedc44b409317976",
           "path": "README.md"
         },
         {
@@ -451,6 +451,18 @@
               "name": "startServer"
             }
           ],
+          "testFramework": "node --test"
+        },
+        {
+          "entry": "makeMockAudioContext",
+          "entryRule": 1,
+          "hash": "9afcb1dc18fc5a7961bb6db40973605cd02abc74bad0dc48904c88fccc0f1b3a",
+          "importsFiles": [
+            "packages/server/src/presets.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "path": "packages/server/src/__tests__/soundscape-engine.test.ts",
+          "sequences": [],
           "testFramework": "node --test"
         },
         {
@@ -1029,7 +1041,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 6,
+      "testedBy": 7,
       "unresolvedSites": 0
     },
     {
@@ -1041,7 +1053,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "303c4294c2477eb072e1888a94fc65f92d64eb7a8afb04e94af676af026de738",
+          "hash": "08bc8bccf0415ed3473085ea480ef1c3498676f040bf9030e0681e47d7994871",
           "importNames": [
             {
               "form": "import",
@@ -1097,12 +1109,23 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "360c1afd384da2339fcf6b8bf435670c91319004fe8100432525cac19b396595",
+          "hash": "2544e978fe5a880e3b4987eb6bde257368d2f3a4189f1f0b6ab2418bcdba1895",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "cede9803183e79bb95c204e45b2e4e77c1ebf147184b56c3993e22f2c004c640",
+          "hash": "294ee6c14610438dd300812694dc4c5e52d9b11503cb610ab8ea13dfca7ebf2b",
           "path": "site/package.json"
+        },
+        {
+          "hash": "843d631bfc6fc21a2180812c79929f1b3696504e27ecb3f146ed9162c8d5c092",
+          "path": "site/public/favicon.svg"
+        },
+        {
+          "hash": "8a0034e162366e74efc307136ad634328f052295a5a3a46646877a67631159ab",
+          "importsFiles": [
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "path": "site/src/components/StillpointStudio.astro"
         },
         {
           "constantOnly": true,
@@ -1142,35 +1165,35 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "039c0336642ca35c4ae5b052aa5de6c4efd82e8782bc6ff52d2735e7f6391ad5",
+          "hash": "e0b2617b6afc8e88360b4fee0835a85baac6c7d117e6bede66aeed32c3bd449f",
           "path": "site/src/content/docs/handbook/architecture.md"
         },
         {
-          "hash": "3f6eeef35f101f6ce912e1861b53ea0591d4455e1ffad081bd9e5e937a40eb0d",
+          "hash": "73c6f2283cb3e674cfe17d89502336f3ebe56f3cf37fd8ad1e61c43e307ebca0",
           "path": "site/src/content/docs/handbook/beginners.md"
         },
         {
-          "hash": "579d402d083d5da41115973d4e51b67e4e9443814b8b3f6ac692db538359b885",
+          "hash": "60f8da345cb54bd77282cc7a7f764a67a8cc97ea8984d6fb8833ab43661064f3",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "c091517a69e86a1c2ba12db3d41980adef9277cbb8208460c33d78b2bb02b218",
+          "hash": "cab7251242b2c6f2f16303e6acb3b0fa1e0427347b7727ef1cadf2713c0d32ff",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "92d86025ee2decc0dae176adf2f81f08403e3b578df5d21788508b57f9f1ab0e",
+          "hash": "2b0b4f53cf192df7f3e5c61625050311be2488e4a30163594989dc77a79d9e91",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "16a0e48d892ebb023e8cd6638352565cc89a86277524530bcb9e6af7078d1389",
+          "hash": "d037dd09aa70539ce21c796e77fe628c2e30b760d462815cc9be14239a34bfec",
           "path": "site/src/content/docs/handbook/usage.md"
         },
         {
-          "hash": "9445be3def9bd7660443aac67acc9344a92fc81023e2297ebd0fc239f313dac3",
+          "hash": "687cecb9670d2f38f8e289e291d88a4360871a90ee68a07980cc643e96036c72",
           "path": "site/src/content/docs/privacy.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "248e6bb3766a4f741e561dfb356805cf69adb39d5b818ee16bf7502583b93f6f",
           "importNames": [
             {
               "form": "import",
@@ -1259,9 +1282,11 @@
           ],
           "importOrder": [
             "site/src/styles/global.css",
+            "site/src/components/StillpointStudio.astro",
             "site/src/site-config.ts"
           ],
           "importsFiles": [
+            "site/src/components/StillpointStudio.astro",
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
@@ -1275,7 +1300,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "d7aa52b496623413743ee0a2ed3a7c754431e144ebb4bb0ca31856ef33b393d0",
+          "hash": "a038297c2e74e77e2102720cf290736cd3c129b4c843ac66b099b71ee9fdc916",
           "importNames": [
             {
               "form": "import",
@@ -1300,11 +1325,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "020ce7a18e9400e5334f7897e39854370300d7ff5e07649450edb49b7508afeb",
+          "hash": "3e874f644351e048e480e908e7d1ffa29543e62001e8009888c0a795db262bc4",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "d8c7346286db73d7fc5f33a15bd5bb84446700caa706c871b4ac38845ee45547",
+          "hash": "3f0e2dcd1436bc1d950dc8c60e6f78be0eb91157418447f8923ec5e511ec95d9",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -1367,7 +1392,7 @@
           "path": "packages/ui/README.zh.md"
         },
         {
-          "hash": "92e9c7d91182c31c83f12b18f0730a95e94ef1b4c0ea9f3405a45b4a531cc1da",
+          "hash": "db71625c7dad0b4ccf9e36dc66fb335e51028038ea4c49284075b28d12e45877",
           "path": "packages/ui/index.html"
         },
         {
@@ -1375,10 +1400,14 @@
           "path": "packages/ui/package.json"
         },
         {
+          "hash": "843d631bfc6fc21a2180812c79929f1b3696504e27ecb3f146ed9162c8d5c092",
+          "path": "packages/ui/public/favicon.svg"
+        },
+        {
           "exports": [
             "App"
           ],
-          "hash": "8db6ca629fec2f5327bd79fbb7eae434c3d861254be5229ba665e3f1cf34b3c6",
+          "hash": "8f79293cd54288893242fdcebea03ca8739acb628f69fc9d964ea29727882d9b",
           "importNames": [
             {
               "form": "import",
@@ -1389,6 +1418,9 @@
                 },
                 {
                   "name": "useEffect"
+                },
+                {
+                  "name": "useState"
                 }
               ],
               "purl": "pkg:npm/react",
@@ -1398,10 +1430,12 @@
           ],
           "importOrder": [
             "packages/ui/src/hooks/useRegulator.ts",
+            "packages/ui/src/components/SpectrumHorizon.tsx",
             "packages/ui/src/components/SoundPicker.tsx",
             "packages/ui/src/components/LayerStrip.tsx",
             "packages/ui/src/components/DeviceSelect.tsx",
             "packages/ui/src/components/ErrorBanner.tsx",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs",
             "packages/ui/src/app.css"
           ],
           "importsFiles": [
@@ -1410,7 +1444,9 @@
             "packages/ui/src/components/ErrorBanner.tsx",
             "packages/ui/src/components/LayerStrip.tsx",
             "packages/ui/src/components/SoundPicker.tsx",
-            "packages/ui/src/hooks/useRegulator.ts"
+            "packages/ui/src/components/SpectrumHorizon.tsx",
+            "packages/ui/src/hooks/useRegulator.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
           "packages": [
             {
@@ -1421,7 +1457,7 @@
           "path": "packages/ui/src/App.tsx"
         },
         {
-          "hash": "54a72b80d865ebc52b84e070e680b96e45ff32a4c4258538cfdc696401c7be83",
+          "hash": "4338da4a5ae2925a419710490cbe35c3afc5e34732616243326ba5ccfa15e2f2",
           "path": "packages/ui/src/app.css"
         },
         {
@@ -1468,7 +1504,7 @@
           "exports": [
             "LayerStrip"
           ],
-          "hash": "9488a1bc54169fe9529e318ca40ee5ce760855a856519076d60c83ac38fdc78e",
+          "hash": "c97c4d43f22e371f808fadb83eb8a25db289f76b70931eb30762b938c14dfcb7",
           "importsFiles": [
             "packages/ui/src/lib/api.ts"
           ],
@@ -1478,7 +1514,7 @@
           "exports": [
             "SoundPicker"
           ],
-          "hash": "95437a55cb450d2f8c6f2eea1a7a3f69ff95c9c8c6090103fc6dc479ae22c10e",
+          "hash": "7747f6d3bda5477a33d67bb86e4d5b607d99f0ff07a4f5ca80435b51bdc603f6",
           "importNames": [
             {
               "form": "import",
@@ -1488,7 +1524,11 @@
                   "name": "useState"
                 },
                 {
-                  "name": "useEffect"
+                  "name": "useRef"
+                },
+                {
+                  "name": "KeyboardEvent",
+                  "type": true
                 }
               ],
               "purl": "pkg:npm/react",
@@ -1509,48 +1549,69 @@
         },
         {
           "exports": [
+            "SpectrumHorizon"
+          ],
+          "hash": "ddf9b82e0fc43f2ba172b56fc87743e9fae907561d9d9c218aaa8d94d5e3163f",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "useEffect"
+                },
+                {
+                  "name": "useRef"
+                },
+                {
+                  "name": "useState"
+                }
+              ],
+              "purl": "pkg:npm/react",
+              "specifier": "react",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "packages/ui/package.json",
+              "purl": "pkg:npm/react"
+            }
+          ],
+          "path": "packages/ui/src/components/SpectrumHorizon.tsx"
+        },
+        {
+          "exports": [
             "useRegulator"
           ],
           "failurePaths": [
             {
+              "in": "loadLocalPresets",
+              "kind": "catch",
+              "line": 39
+            },
+            {
+              "in": "saveLocalPresets",
+              "kind": "catch",
+              "line": 47
+            },
+            {
               "in": "es.onmessage",
               "kind": "catch",
-              "line": 49
+              "line": 136
             },
             {
               "in": "useRegulator",
               "kind": "catch",
-              "line": 111
+              "line": 225
             },
             {
               "in": "useRegulator",
               "kind": "catch",
-              "line": 119
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 165
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 175
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 220
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 228
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 237
+              "line": 232
             },
             {
               "in": "useRegulator",
@@ -1560,10 +1621,50 @@
             {
               "in": "useRegulator",
               "kind": "catch",
-              "line": 253
+              "line": 333
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 368
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 377
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 432
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 449
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 467
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 481
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 498
+            },
+            {
+              "in": "useRegulator",
+              "kind": "catch",
+              "line": 523
             }
           ],
-          "hash": "67c3bb9f4b8a4685a754f6e4ec5e25d3b86d6faba5c881a62a83ad627d0a5c38",
+          "hash": "ab3357dec25c3f66eed77ec96d5d1f723e06f39ac23f9d63c445377315225507",
           "importNames": [
             {
               "form": "import",
@@ -1588,7 +1689,8 @@
             }
           ],
           "importsFiles": [
-            "packages/ui/src/lib/api.ts"
+            "packages/ui/src/lib/api.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
           "packages": [
             {
@@ -1601,28 +1703,121 @@
         {
           "failurePaths": [
             {
-              "in": "post",
+              "in": "request",
               "kind": "throw",
-              "line": 55
+              "line": 58
             },
             {
               "in": "get",
               "kind": "throw",
-              "line": 62
+              "line": 65
             },
             {
               "in": "getSounds",
               "kind": "throw",
-              "line": 69
+              "line": 72
             },
             {
               "in": "getDevices",
               "kind": "throw",
-              "line": 74
+              "line": 77
             }
           ],
-          "hash": "f1c6c4e4b51dee0b92291084340ed9b2064bda4de5881ef8df865548d756538f",
+          "hash": "d84ac810eee64c8c70f6c522c0a275e6df70f7a5a3617751141e4f8c9884ac6e",
           "path": "packages/ui/src/lib/api.ts"
+        },
+        {
+          "hash": "a83a9f98352bbb89bd382984c4026bb6067bb2bca5f9078d1b60b4185537ce90",
+          "path": "packages/ui/src/lib/stillpoint-audio-core.d.mts"
+        },
+        {
+          "exports": [
+            "buildStaticCatalog",
+            "clamp",
+            "computeBreathState",
+            "decodeMixHash",
+            "encodeMixHash",
+            "normalizeMixSnapshot"
+          ],
+          "failurePaths": [
+            {
+              "in": "decodeMixHash",
+              "kind": "catch",
+              "line": 317
+            },
+            {
+              "in": "buildVoiceGraph",
+              "kind": "catch",
+              "line": 701
+            },
+            {
+              "in": "stop",
+              "kind": "catch",
+              "line": 1167
+            },
+            {
+              "in": "stop",
+              "kind": "catch",
+              "line": 1168
+            },
+            {
+              "in": "stop",
+              "kind": "catch",
+              "line": 1172
+            },
+            {
+              "in": "stop",
+              "kind": "catch",
+              "line": 1174
+            },
+            {
+              "in": "constructor",
+              "kind": "throw",
+              "line": 1204
+            },
+            {
+              "in": "#notify",
+              "kind": "catch",
+              "line": 1217
+            },
+            {
+              "in": "addLayer",
+              "kind": "throw",
+              "line": 1315
+            },
+            {
+              "in": "addLayer",
+              "kind": "throw",
+              "line": 1321
+            },
+            {
+              "in": "cleanupNow",
+              "kind": "catch",
+              "line": 1407
+            },
+            {
+              "in": "cleanupNow",
+              "kind": "catch",
+              "line": 1408
+            },
+            {
+              "in": "cleanupNow",
+              "kind": "catch",
+              "line": 1409
+            },
+            {
+              "in": "loadScene",
+              "kind": "throw",
+              "line": 1540
+            },
+            {
+              "in": "dispose",
+              "kind": "catch",
+              "line": 1593
+            }
+          ],
+          "hash": "8fc9cdf36964e6dcdda7384d2e38d277b0ea7da19b2e98fa798275aa4c88a077",
+          "path": "packages/ui/src/lib/stillpoint-audio-core.mjs"
         },
         {
           "failurePaths": [
@@ -1726,16 +1921,19 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 3,
+          "reads": 6,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 3,
+      "outsideReads": 6,
       "role": "code",
-      "testedBy": 0,
+      "testRunners": [
+        "node --test"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     }
   ],
@@ -1866,12 +2064,12 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 9
+          "files": 10
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 10
+          "files": 13
         }
       ],
       "readers": [],
@@ -1879,6 +2077,11 @@
         {
           "job": "build",
           "path": "packages/server/src/__tests__/domain-fuzz.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "path": "packages/server/src/__tests__/soundscape-engine.test.ts",
           "runKind": "executes"
         },
         {
@@ -1907,7 +2110,7 @@
           "via": "vite build"
         }
       ],
-      "runsCount": 5,
+      "runsCount": 6,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1933,7 +2136,7 @@
         {
           "coverage": true,
           "dir": "packages/server",
-          "files": 3,
+          "files": 4,
           "job": "build",
           "junit": true,
           "runner": "node --test",
@@ -2085,7 +2288,16 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
+        },
+        {
+          "boundary": "ui",
+          "depth": 1,
+          "enters": {
+            "file": "packages/ui/src/lib/stillpoint-audio-core.mjs",
+            "from": "site/src/components/StillpointStudio.astro"
+          },
+          "files": 1
         }
       ],
       "readers": [],
@@ -2265,16 +2477,27 @@
   ],
   "edges": [
     {
+      "from": "server",
+      "fromTests": true,
+      "kind": "file",
+      "to": "ui"
+    },
+    {
+      "from": "site",
+      "kind": "file",
+      "to": "ui"
+    },
+    {
       "from": "ui",
       "kind": "http",
-      "routes": 13,
+      "routes": 14,
       "to": "server"
     }
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "105ce950360828af28f853fbcc2ee002452daa6b",
-    "tracked": 128
+    "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
+    "tracked": 135
   },
   "landings": [
     {
@@ -2809,8 +3032,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.1",
+      "version": "2.4.1",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -2848,7 +3071,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 7,
+  "testFiles": 8,
   "testsNotRun": [
     "packages/server/src/engine-manager.test.ts",
     "packages/server/src/presets.test.ts",

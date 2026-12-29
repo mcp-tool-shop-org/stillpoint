@@ -5,3 +5,7 @@
 @theme {
   --color-accent: #8b5cf6;
 }
+
+[hidden] {
+  display: none !important;
+}

@@ -5,16 +5,19 @@ sidebar:
   order: 3
 ---
 
-## Three-process model
+## Dual-mode audio architecture
 
-Stillpoint runs as three cooperating processes:
+Stillpoint supports two complementary audio engines from the same sound catalog and mixer state model:
+
+1. **Built-in WebAudio Studio (`packages/ui/src/lib/stillpoint-audio-core.mjs`):** A pure zero-dependency procedural DSP engine that synthesizes all 50 canonical sounds live in the browser (`AudioContext`, stereo decorrelated noise buffers, resonant filters, stochastic raindrop/crackle/thunder/cricket schedulers, Tibetan bowl partials, per-layer `StereoPannerNode`, warmth filter, and a master `DynamicsCompressorNode` safety limiter). Powers both the public [Interactive Soundscape Studio](/stillpoint/#studio) and standalone `@stillpoint/ui` with zero external files.
+2. **Optional Native Three-Process Model (`@stillpoint/server` + `sonic-runtime`):** When a local Node server and NativeAOT `sonic-runtime` binary are available, Stillpoint can switch cleanly to hardware OpenAL Soft playback, per-device output routing, and custom WAV folders:
 
 ```
 ┌──────────────────────────────┐
-│  Tauri / Browser             │  window chrome
+│  Tauri / Browser             │  window chrome + WebAudio fallback
 │  React + Vite (port 5177)   │
 └──────────┬───────────────────┘
-           │ REST + SSE
+           │ REST + SSE (optional)
 ┌──────────▼───────────────────┐
 │  Node.js server (port 3456)  │  sonic-core integration
 │  Express + SidecarBackend    │
@@ -95,7 +98,8 @@ The single `useRegulator()` hook manages all state:
 
 ### Components
 
-- **SoundPicker** — two cascading dropdowns: category → sound
-- **LayerStrip** — one per active layer: name, category, volume slider, remove button
-- **DeviceSelect** — dropdown of available audio devices (display-only in the current build; device switching is wired but not yet connected to the engine)
-- **ErrorBanner** — displays server errors with code and message (runtime crashed, file not found, etc.)
+- **SpectrumHorizon** — calm real-time `AnalyserNode` stereo spectrum horizon + optional breathing regulation pacer (`prefers-reduced-motion` aware)
+- **SoundPicker** — 10-category roving-tabindex browser with instant search across all 50 sounds
+- **LayerStrip** — one per active layer: name, category, volume slider, stereo pan (double-click to center), warmth tilt, Solo (`S`), Mute (`M`), and remove button
+- **DeviceSelect** — dropdown of available audio output devices in Local Server mode, wired to `POST /api/device` to re-route active layers live
+- **ErrorBanner** — displays server or layer-limit alerts with dismiss and retry actions

@@ -7,6 +7,18 @@
   ],
   "breaks": [
     {
+      "doors": 2,
+      "importedBy": [
+        "site"
+      ],
+      "importedByTests": [
+        "server"
+      ],
+      "kind": "part",
+      "name": "ui",
+      "partLabel": "ui"
+    },
+    {
       "calledBy": [
         "ui"
       ],
@@ -30,47 +42,48 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 7,
       "assigned": 0,
-      "changed": 18,
+      "changed": 22,
       "moved": 0,
-      "parts": 6,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "server now imports ui.",
+        "subjects": [
+          "server",
+          "ui"
+        ]
+      },
+      {
+        "kind": "import-added",
+        "sentence": "the site now imports ui.",
+        "subjects": [
+          "site",
+          "ui"
+        ]
+      },
+      {
         "kind": "door",
-        "sentence": "CI now also runs packages/server/src/__tests__/domain-fuzz.test.ts.",
+        "sentence": "CI now also runs packages/server/src/__tests__/soundscape-engine.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "packages/server/src/__tests__/domain-fuzz.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`23 7 * * 1`), Monday at 07:23 UTC; or by hand. It runs no file this map can see.",
-        "subjects": [
-          ".github/workflows/scorecard.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "packages/ui/tsconfig.json is now also read by CONTRIBUTING.md.",
-        "subjects": [
-          "packages/ui/tsconfig.json",
-          "CONTRIBUTING.md"
+          "packages/server/src/__tests__/soundscape-engine.test.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "4 files added and 18 changed content, across 6 parts.",
+        "sentence": "7 files added and 22 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "74a73b8833f962cb739767092aff4c93a2503ef8",
-      "generatedAt": "2026-12-05T18:47:18.497Z"
+      "commit": "105ce950360828af28f853fbcc2ee002452daa6b",
+      "generatedAt": "2026-12-07T22:23:24.359Z"
     },
     "unchanged": false
   },
@@ -79,9 +92,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "105ce950360828af28f853fbcc2ee002452daa6b",
+  "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly TypeScript (27 files), CSS (3), JavaScript (3), Rust (2), Astro (1), HTML (1) and PowerShell (1). Work enters through 4 doors; the busiest is CI, which reaches 2 parts. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
+  "derived": "7 parts, mostly TypeScript (30 files), JavaScript (4), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 4 doors; CI and Deploy site to GitHub Pages each reach 2 parts, and CI is followed because it comes first by name. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
   "doors": [
     {
       "checks": [],
@@ -96,23 +109,24 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 9
+          "files": 10
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 10
+          "files": 13
         }
       ],
       "runs": [
         "packages/server/src/__tests__/domain-fuzz.test.ts",
+        "packages/server/src/__tests__/soundscape-engine.test.ts",
         "packages/server/src/routes/api.test.ts",
         "packages/server/src/routes/events.test.ts",
         "packages/ui/src/",
         "packages/ui/vite.config.ts"
       ],
-      "runsCount": 5,
-      "runsMore": 9,
+      "runsCount": 6,
+      "runsMore": 13,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -136,7 +150,12 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
+        },
+        {
+          "boundary": "ui",
+          "depth": 1,
+          "files": 1
         }
       ],
       "runs": [
@@ -211,7 +230,13 @@
   "duplicates": [],
   "duplicatesLead": null,
   "duplicatesNote": [],
-  "edges": [],
+  "edges": [
+    {
+      "from": "server",
+      "fromTests": true,
+      "to": "ui"
+    }
+  ],
   "engine": "1.28.0",
   "generated": [
     {
@@ -233,11 +258,11 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-07T22:23:24.359Z",
+  "generatedAt": "2026-12-29T17:38:25.369Z",
   "limits": [
-    "2 writes and 12 reads go to a path their caller passes, not to this repository.",
+    "2 writes and 15 reads go to a path their caller passes, not to this repository.",
     "4 test files under `packages/server/src/` are not run by CI on Linux, where the shell expands `**` as one directory level.",
-    "ui calls server over HTTP at 13 routes, a link no import shows: the map draws it, and no door's reach follows it.",
+    "ui calls server over HTTP at 14 routes, a link no import shows: the map draws it, and no door's reach follows it.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -262,10 +287,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 7,
+  "testFiles": 8,
   "testedBy": {
-    "server": 6,
-    "ui": 0
+    "server": 7,
+    "ui": 1
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,
@@ -279,13 +304,7 @@
   ],
   "unreadFiles": 0,
   "unreadNote": [],
-  "untested": [
-    {
-      "part": "ui",
-      "partLabel": "ui",
-      "testedBy": 0
-    }
-  ],
+  "untested": [],
   "untestedNote": [
     "4 test files run in no workflow: packages/server/src/engine-manager.test.ts, packages/server/src/presets.test.ts, packages/server/src/state.test.ts and 1 more."
   ],

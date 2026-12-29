@@ -5,35 +5,35 @@ sidebar:
   order: 0
 ---
 
-Welcome to the Stillpoint handbook. This is the complete guide to using the ambient sound mixer and understanding how it works under the hood.
+Welcome to the Stillpoint handbook. This is the complete guide to using the ambient soundscape studio and understanding how it works under the hood.
+
+**Want to listen right now?** Open the live [Interactive Soundscape Studio](/stillpoint/#studio) in your browser — all 50 sounds synthesize locally via WebAudio with zero downloads.
 
 **New here?** Start with the [Beginner's Guide](/stillpoint/handbook/beginners/) for a step-by-step introduction.
 
 ## What's inside
 
+- **[Interactive Soundscape Studio](/stillpoint/#studio)** — Mix all 50 sounds live in your browser
 - **[Beginner's Guide](/stillpoint/handbook/beginners/)** — New to Stillpoint? Start here
-- **[Getting Started](/stillpoint/handbook/getting-started/)** — Install, set up, and run your first mix
-- **[Usage](/stillpoint/handbook/usage/)** — Mixer UI, master volume, muting, sleep timer, presets, device routing, system tray, keyboard shortcuts, and custom sounds
-- **[Architecture](/stillpoint/handbook/architecture/)** — Three-process model, SSE, and server design
+- **[Getting Started](/stillpoint/handbook/getting-started/)** — Run the standalone WebAudio UI or optional native desktop server
+- **[Usage](/stillpoint/handbook/usage/)** — Curated scenes, spatial pan & warmth, breathing pacer, sleep fade-out, saved mixes, share links, and custom WAVs
+- **[Architecture](/stillpoint/handbook/architecture/)** — Dual-mode WebAudio + three-process SonicRuntime model, SSE, and server design
 - **[API Reference](/stillpoint/handbook/reference/)** — REST endpoints, environment variables, and sound catalog
 
 ## What Stillpoint is
 
-Stillpoint is an ambient sound mixer for focus and nervous system regulation. It lets you layer multiple ambient sounds — rain, fire, ocean, brown noise, and more — with independent volume control per layer.
+Stillpoint is a local-first ambient soundscape mixer for focus and nervous system regulation. It lets you layer up to 8 ambient sounds — rain, fire, ocean, brown noise, singing bowls, drones, and more — with independent volume, stereo pan, and warmth controls per layer.
 
 Key features:
 
-- **50 built-in sounds** across 10 categories, plus custom WAV support
-- **Master volume** — global gain fader that scales all layers at once
-- **Per-layer mute** — silence a layer without removing it
-- **Sleep timer** — auto-stop after 15m, 30m, 1h, or 2h
-- **Presets** — save and restore named mixes
-- **Device routing** — send audio to any output device
-- **System tray** — keep the app running in the background (Tauri desktop)
-- **Starter mixes** — quick-start buttons for common ambient combinations
-- **REST API** — full programmatic control via HTTP
-
-It's the first consumer application built on [sonic-core](https://github.com/mcp-tool-shop-org/sonic-core) and [sonic-runtime](https://github.com/mcp-tool-shop-org/sonic-runtime), proving the platform is useful to an actual person.
+- **50 procedural sounds** across 10 categories that play immediately via built-in WebAudio synthesis — plus optional custom WAV files on desktop
+- **6 curated focus & regulation scenes** — one-click mixes (`Deep Focus`, `Cozy Hearth`, `Pacific Twilight`, `Zen Sanctuary`, `Midnight Drift`, `Calm Downshift`)
+- **Spatial & tonal controls** — per-layer volume, stereo L/C/R pan (double-click to center), warmth low-pass tilt, Solo (`S`), and Mute (`M`)
+- **Breathing regulation pacer** — optional `5.5s Coherent`, `4-4-4-4 Box`, and `4-7-8 Downshift` cadence guides with `prefers-reduced-motion` support
+- **Master volume & warmth** — global gain and tonal tilt backed by a safety limiter
+- **Sleep timer with fade-out** — auto-stop after 15m, 30m, 1h, or 2h with a smooth 15-second exponential fade
+- **Saved mixes & shareable URLs** — persist named mixes locally or copy a `#mix=...` link
+- **Optional native audio & device routing** — connect [sonic-core](https://github.com/mcp-tool-shop-org/sonic-core) and [sonic-runtime](https://github.com/mcp-tool-shop-org/sonic-runtime) for OpenAL Soft output routing, custom WAV folders, REST/SSE control, and Tauri v2 system tray
 
 ## What Stillpoint is not
 
