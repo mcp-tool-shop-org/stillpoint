@@ -11,35 +11,35 @@ Stillpoint presents a layered mixer interface. Each sound you add becomes a "lay
 
 ### Adding sounds
 
-The toolbar has two dropdowns:
+The **50-Sound Category Browser** displays 10 category tabs (`Rain`, `Water`, `Ocean`, `Wind`, `Fire`, `Night`, `Noise`, `Drone`, `Tone`, `Mechanical`) plus an **All** tab and an instant search box. Click any sound pill to add or remove it from your active mix (arrow keys navigate category tabs).
 
-1. **Category** — filters the sound list (Rain, Water, Ocean, Wind, Fire, Night, Noise, Drone, Tone, Mechanical)
-2. **Sound** — shows sounds in the selected category. Pick one to add it as a new layer.
+Up to **8 layers** can be active simultaneously. Inactive pills disable automatically once all 8 slots are full.
 
-Sounds that are already playing show "(playing)" and are disabled in the dropdown.
+### Curated focus & regulation scenes
 
-Up to **8 layers** can be active simultaneously. The add button is disabled once you reach the limit.
+Six one-click scenes load balanced multi-layer mixes immediately:
 
-### Starter mixes
-
-When no layers are active, the mixer shows three quick-start buttons in the empty state:
-
-- **Rain + Fire** — pairs Heavy Rain with a Fireplace for a classic cozy mix
-- **Focus** — Brown Noise plus a Warm Drone for deep concentration
-- **Beach** — Ocean with a gentle Warm Breeze layer
-
-Click any of these to load the mix immediately. You can then adjust volumes or add more layers.
+- **Deep Focus** — Brown Noise, Fifth Drone, and Light Rain
+- **Cozy Hearth** — Rain on Roof, Fireplace, and Distant Thunder
+- **Pacific Twilight** — Ocean, Gentle Wind, and Night Field
+- **Zen Sanctuary** — Forest Stream, Singing Bowl, and Airy Pad
+- **Midnight Drift** — Floor Fan, Dark Brown, and Still Night
+- **Calm Downshift** — Heartbeat (60 BPM), Warm Drone, and Drizzle
 
 ### Layer strips
 
 Each active sound appears as a horizontal strip with:
 
-- **Name** — the sound name (e.g., "Heavy Rain")
-- **Category** — small label showing the category
-- **Volume slider** — 0–100%, adjusts in real-time
-- **Volume display** — current percentage
-- **Mute button** (M) — silences this layer without removing it (see [Muting layers](#muting-layers))
-- **Remove button** (×) — stops and removes this layer
+- **Name & category** — sound name with live activity indicator and category label
+- **Volume slider** — 0–100%, smooth real-time gain control
+- **Pan slider** (WebAudio mode) — stereo L/C/R placement (double-click to snap back to Center `C`)
+- **Tone slider** (WebAudio mode) — per-layer warmth low-pass tilt
+- **Solo (`S`) & Mute (`M`)** — isolate a single voice or silence it without removing it
+- **Remove (`×`)** — fades out and removes the layer (visually separated from `S`/`M` to avoid misclicks)
+
+### Breathing regulation pacer
+
+Above the mixer sits the **Stereo Spectrum Horizon** canvas with an optional breathing cadence guide: **5.5s Coherent**, **4-4-4-4 Box**, or **4-7-8 Downshift**. Phase changes announce cleanly to screen readers without per-frame chatter, and `prefers-reduced-motion: reduce` switches the horizon and breathing guide to calm non-scaling cues.
 
 ### Master volume
 

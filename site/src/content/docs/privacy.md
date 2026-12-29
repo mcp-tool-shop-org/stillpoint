@@ -20,7 +20,7 @@ Stillpoint is an ambient sound mixer that runs entirely on your device. This pol
 
 ## Local-only operation
 
-Stillpoint runs a local audio server on your machine. All audio processing, mixer state, and preferences stay on your device. No data is sent to any external server.
+Stillpoint runs entirely on your device. In WebAudio Studio mode, all sound synthesis runs locally in your browser's `AudioContext`, saved custom mixes stay in local browser `localStorage`, and shareable mix links encode parameters solely in the URL `#hash` fragment (never transmitted to a server). In Local Server mode, audio processing and presets stay on your machine. No data is sent to any external server.
 
 ## Custom sounds
 

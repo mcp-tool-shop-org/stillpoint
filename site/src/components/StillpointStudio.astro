@@ -1,0 +1,1380 @@
+---
+import {
+  CATEGORIES,
+  SOUNDS,
+  CURATED_SCENES,
+  BREATHING_PATTERNS,
+  MAX_LAYERS,
+} from '../../../packages/ui/src/lib/stillpoint-audio-core.mjs';
+---
+
+<section id="studio" class="sp-landing-studio" aria-labelledby="sp-studio-heading">
+  <div class="sp-shell">
+    <div class="sp-intro">
+      <div>
+        <span class="sp-kicker">Interactive WebAudio Studio</span>
+        <h2 id="sp-studio-heading" class="sp-heading">Mix your ambient soundscape right here</h2>
+        <p class="sp-lead">
+          All {SOUNDS.length} Stillpoint sounds across {CATEGORIES.length} categories synthesize live in your browser with zero audio downloads — layer up to {MAX_LAYERS} voices, shape stereo pan &amp; warmth, or open the breathing pacer.
+        </p>
+      </div>
+      <div class="sp-intro-meta">
+        <span id="sp-status-pill" class="sp-pill sp-pill--ready" role="status" aria-live="polite">
+          <span class="sp-pill-dot" aria-hidden="true"></span>
+          <span id="sp-status-text">WebAudio Ready · Pick a scene or press Play</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 1. Stereo Spectrum Horizon + Breathing Regulation Pacer -->
+    <div class="sp-horizon">
+      <div class="sp-horizon-head">
+        <span class="sp-horizon-label">Stereo Spectrum Horizon</span>
+        <div class="sp-pacer-bar" role="group" aria-label="Breathing regulation pacer">
+          <span class="sp-pacer-caption">Breathing Pacer:</span>
+          {BREATHING_PATTERNS.map((pat, idx) => (
+            <button
+              type="button"
+              class={`sp-pacer-btn${idx === 0 ? ' is-active' : ''}`}
+              data-pacer={pat.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              title={pat.cadence}
+            >
+              {pat.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="sp-canvas-box">
+        <canvas
+          id="sp-spectrum-canvas"
+          class="sp-canvas"
+          role="img"
+          aria-label="Ambient soundscape frequency spectrum horizon"
+        ></canvas>
+        <div id="sp-breath-overlay" class="sp-breath-overlay" hidden aria-hidden="true">
+          <div class="sp-breath-card">
+            <span id="sp-breath-orb" class="sp-breath-orb"></span>
+            <span id="sp-breath-label" class="sp-breath-label">Inhale slowly</span>
+            <span id="sp-breath-time" class="sp-breath-time">5.5s</span>
+          </div>
+        </div>
+        <span id="sp-breath-live" class="sp-sr-only" aria-live="polite" aria-atomic="true"></span>
+      </div>
+    </div>
+
+    <!-- 2. 6 Curated Focus & Regulation Scenes -->
+    <div class="sp-block">
+      <div class="sp-block-head">
+        <h3 class="sp-block-title">Curated Focus &amp; Regulation Scenes</h3>
+        <span class="sp-block-hint">One-click layered presets</span>
+      </div>
+      <div id="sp-scenes-grid" class="sp-scenes-grid">
+        {CURATED_SCENES.map((scene) => (
+          <button
+            type="button"
+            class="sp-scene-card"
+            data-scene={scene.id}
+            aria-pressed="false"
+          >
+            <span class="sp-scene-top">
+              <span class="sp-scene-name">{scene.name}</span>
+              <span class="sp-scene-badge">{scene.layers.length} layers</span>
+            </span>
+            <span class="sp-scene-desc">{scene.subtitle}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 3. Master Console -->
+    <div class="sp-console" role="region" aria-label="Master soundscape controls">
+      <div class="sp-console-group">
+        <button id="sp-play-btn" type="button" class="sp-btn-primary">Play</button>
+        <button id="sp-stop-btn" type="button" class="sp-btn-secondary" disabled>Stop All</button>
+
+        <label class="sp-range-wrap">
+          <span class="sp-range-meta">
+            <span>Master</span>
+            <span id="sp-master-vol-val" class="sp-mono">80%</span>
+          </span>
+          <input id="sp-master-vol" type="range" min="0" max="100" value="80" class="sp-range" aria-label="Master volume" />
+        </label>
+
+        <label class="sp-range-wrap">
+          <span class="sp-range-meta">
+            <span>Warmth</span>
+            <span id="sp-master-warmth-val" class="sp-mono">55%</span>
+          </span>
+          <input id="sp-master-warmth" type="range" min="0" max="100" value="55" class="sp-range sp-range--teal" aria-label="Master warmth filter" />
+        </label>
+      </div>
+
+      <div class="sp-console-group">
+        <div class="sp-timer-bar" role="group" aria-label="Sleep timer with fade-out">
+          <span class="sp-timer-caption">Sleep</span>
+          <button type="button" class="sp-chip-btn" data-timer="15" aria-pressed="false">15m</button>
+          <button type="button" class="sp-chip-btn" data-timer="30" aria-pressed="false">30m</button>
+          <button type="button" class="sp-chip-btn" data-timer="60" aria-pressed="false">1h</button>
+          <button type="button" class="sp-chip-btn" data-timer="120" aria-pressed="false">2h</button>
+          <span id="sp-timer-countdown" class="sp-timer-countdown" hidden>30:00</span>
+          <button id="sp-timer-cancel" type="button" class="sp-chip-btn" hidden>Cancel</button>
+        </div>
+
+        <div class="sp-save-bar">
+          <input id="sp-save-name" type="text" maxlength="36" placeholder="Mix name…" aria-label="Name for custom mix" class="sp-text-input" />
+          <button id="sp-save-btn" type="button" class="sp-chip-btn" disabled>Save Mix</button>
+          <button id="sp-share-btn" type="button" class="sp-chip-btn sp-chip-btn--teal" disabled>Share Link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Mixes Strip -->
+    <div id="sp-saved-wrap" class="sp-saved-wrap" hidden>
+      <span class="sp-saved-caption">Saved Mixes:</span>
+      <div id="sp-saved-list" class="sp-saved-list"></div>
+    </div>
+
+    <!-- 4. Active Layer Rack -->
+    <div class="sp-block">
+      <div class="sp-block-head">
+        <h3 class="sp-block-title">Active Layer Rack</h3>
+        <span id="sp-layer-count" class="sp-block-hint sp-mono" role="status" aria-live="polite">0 / {MAX_LAYERS} active</span>
+      </div>
+      <div id="sp-layer-rack" class="sp-layer-rack"></div>
+      <div id="sp-empty-rack" class="sp-empty-rack">
+        <p>Select a curated scene above or toggle any of the {SOUNDS.length} sounds below to build your ambient mix.</p>
+        <p class="sp-shortcuts">Double-click any Pan slider to reset to Center (C) · Local-only WebAudio (zero network calls)</p>
+      </div>
+    </div>
+
+    <!-- 5. 10-Category 50-Sound Browser -->
+    <div class="sp-block sp-browser-block">
+      <div class="sp-browser-top">
+        <div>
+          <h3 class="sp-block-title">50-Sound Category Browser</h3>
+          <p class="sp-block-sub">Click any sound pill to add or remove it smoothly with crossfaded WebAudio synthesis.</p>
+        </div>
+        <label class="sp-search-label">
+          <span class="sp-sr-only">Search 50 sounds</span>
+          <input id="sp-search-input" type="search" placeholder="Search rain, ocean, singing bowl, fan…" class="sp-search-input" aria-label="Search 50 ambient sounds" />
+        </label>
+      </div>
+
+      <div id="sp-cat-tabs" class="sp-cat-tabs" role="tablist" aria-label="Sound categories">
+        <button id="sp-cat-All" type="button" role="tab" aria-selected="true" aria-controls="sp-sound-panel" tabindex="0" class="sp-cat-tab is-active" data-cat="All">
+          All <span class="sp-cat-count">{SOUNDS.length}</span>
+        </button>
+        {CATEGORIES.map((cat) => {
+          const count = SOUNDS.filter((s) => s.category === cat).length;
+          return (
+            <button id={`sp-cat-${cat}`} type="button" role="tab" aria-selected="false" aria-controls="sp-sound-panel" tabindex="-1" class="sp-cat-tab" data-cat={cat}>
+              {cat} <span class="sp-cat-count">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div id="sp-sound-panel" role="tabpanel" aria-labelledby="sp-cat-All" class="sp-sound-grid">
+        {SOUNDS.map((s) => (
+          <button
+            type="button"
+            class="sp-sound-pill"
+            data-sound={s.id}
+            data-cat={s.category}
+            data-name={s.name.toLowerCase()}
+            data-tag={s.tagline.toLowerCase()}
+            aria-pressed="false"
+            title={`${s.name} — ${s.tagline}`}
+          >
+            <span class="sp-sound-dot" aria-hidden="true"></span>
+            <span class="sp-sound-name">{s.name}</span>
+            <span class="sp-sound-cat">{s.category}</span>
+          </button>
+        ))}
+      </div>
+
+      <div id="sp-search-empty" class="sp-search-empty" role="status" hidden>
+        <span id="sp-search-empty-text">No sounds match your filter.</span>
+        <button id="sp-clear-search" type="button" class="sp-chip-btn">Clear search</button>
+      </div>
+    </div>
+
+    <span id="sp-live-announcer" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
+  </div>
+</section>
+
+<script>
+  import {
+    SOUNDS,
+    SOUND_MAP,
+    CURATED_SCENES,
+    MAX_LAYERS,
+    computeBreathState,
+    encodeMixHash,
+    decodeMixHash,
+    StillpointWebAudioEngine,
+  } from '../../../packages/ui/src/lib/stillpoint-audio-core.mjs';
+
+  const STORAGE_KEY = 'stillpoint:site-mixes:v1';
+  const engine = new StillpointWebAudioEngine();
+
+  let activeSceneId: string | null = null;
+  let activeCategory = 'All';
+  let searchQuery = '';
+  let breathMode = 'off';
+  let breathStart = performance.now();
+  let lastBreathPhase = 'off';
+  let timerEnd: number | null = null;
+  let timerMinutes: number | null = null;
+  let timerTickId: ReturnType<typeof setInterval> | null = null;
+  let preFadeMaster: number | null = null;
+
+  interface SavedMix {
+    id: string;
+    name: string;
+    layers: { soundId: string; volume: number; pan: number; tone: number }[];
+  }
+
+  function loadSavedMixes(): SavedMix[] {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function persistSavedMixes(list: SavedMix[]) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // Ignore private-mode storage errors
+    }
+  }
+
+  let savedMixes: SavedMix[] = loadSavedMixes();
+
+  const statusPill = document.getElementById('sp-status-pill')!;
+  const statusText = document.getElementById('sp-status-text')!;
+  const playBtn = document.getElementById('sp-play-btn') as HTMLButtonElement;
+  const stopBtn = document.getElementById('sp-stop-btn') as HTMLButtonElement;
+  const masterVolInput = document.getElementById('sp-master-vol') as HTMLInputElement;
+  const masterVolVal = document.getElementById('sp-master-vol-val')!;
+  const masterWarmthInput = document.getElementById('sp-master-warmth') as HTMLInputElement;
+  const masterWarmthVal = document.getElementById('sp-master-warmth-val')!;
+  const saveNameInput = document.getElementById('sp-save-name') as HTMLInputElement;
+  const saveBtn = document.getElementById('sp-save-btn') as HTMLButtonElement;
+  const shareBtn = document.getElementById('sp-share-btn') as HTMLButtonElement;
+  const savedWrap = document.getElementById('sp-saved-wrap')!;
+  const savedList = document.getElementById('sp-saved-list')!;
+  const layerRack = document.getElementById('sp-layer-rack')!;
+  const emptyRack = document.getElementById('sp-empty-rack')!;
+  const layerCountEl = document.getElementById('sp-layer-count')!;
+  const searchInput = document.getElementById('sp-search-input') as HTMLInputElement;
+  const searchEmpty = document.getElementById('sp-search-empty')!;
+  const searchEmptyText = document.getElementById('sp-search-empty-text')!;
+  const clearSearchBtn = document.getElementById('sp-clear-search') as HTMLButtonElement;
+  const soundPanel = document.getElementById('sp-sound-panel')!;
+  const liveAnnouncer = document.getElementById('sp-live-announcer')!;
+  const timerCountdown = document.getElementById('sp-timer-countdown')!;
+  const timerCancel = document.getElementById('sp-timer-cancel') as HTMLButtonElement;
+  const breathOverlay = document.getElementById('sp-breath-overlay')!;
+  const breathOrb = document.getElementById('sp-breath-orb')!;
+  const breathLabel = document.getElementById('sp-breath-label')!;
+  const breathTime = document.getElementById('sp-breath-time')!;
+  const breathLive = document.getElementById('sp-breath-live')!;
+  const canvas = document.getElementById('sp-spectrum-canvas') as HTMLCanvasElement;
+  const ctx2d = canvas.getContext('2d');
+
+  const sceneBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-scene]'));
+  const pacerBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pacer]'));
+  const timerBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-timer]'));
+  const catTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat].sp-cat-tab'));
+  const soundPills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sound].sp-sound-pill'));
+
+  function announce(msg: string) {
+    liveAnnouncer.textContent = '';
+    requestAnimationFrame(() => { liveAnnouncer.textContent = msg; });
+  }
+
+  function formatPan(pan: number): string {
+    const pct = Math.round(pan * 100);
+    if (Math.abs(pct) <= 3) return 'C';
+    return pct < 0 ? `L${Math.abs(pct)}` : `R${pct}`;
+  }
+
+  function formatClock(sec: number): string {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function clearSleepTimer(restoreVol = false) {
+    if (timerTickId) {
+      clearInterval(timerTickId);
+      timerTickId = null;
+    }
+    if (restoreVol && preFadeMaster !== null) {
+      engine.setMasterVolume(preFadeMaster);
+    }
+    preFadeMaster = null;
+    timerEnd = null;
+    timerMinutes = null;
+    timerCountdown.hidden = true;
+    timerCancel.hidden = true;
+    timerBtns.forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  function startSleepTimer(minutes: number) {
+    clearSleepTimer(true);
+    timerMinutes = minutes;
+    timerEnd = Date.now() + minutes * 60_000;
+    timerCountdown.hidden = false;
+    timerCancel.hidden = false;
+    timerBtns.forEach((b) => {
+      const match = Number(b.dataset.timer) === minutes;
+      b.classList.toggle('is-active', match);
+      b.setAttribute('aria-pressed', String(match));
+    });
+    const tick = () => {
+      if (!timerEnd) return;
+      const rem = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+      timerCountdown.textContent = formatClock(rem);
+      if (rem <= 15 && rem > 0) {
+        if (preFadeMaster === null) preFadeMaster = engine.getSnapshot().masterVolume;
+        const ratio = rem / 15;
+        engine.setMasterVolume(preFadeMaster * ratio * ratio);
+      }
+      if (rem <= 0) {
+        const restore = preFadeMaster;
+        clearSleepTimer(false);
+        engine.stopAll(400);
+        if (restore !== null) {
+          setTimeout(() => engine.setMasterVolume(restore), 500);
+        }
+        activeSceneId = null;
+        announce('Sleep timer finished — soundscape faded out.');
+      }
+    };
+    tick();
+    timerTickId = setInterval(tick, 1000);
+    announce(`Sleep timer set for ${minutes} minutes.`);
+  }
+
+  function renderSavedMixes() {
+    savedList.textContent = '';
+    savedWrap.hidden = savedMixes.length === 0;
+    for (const mix of savedMixes) {
+      const chip = document.createElement('span');
+      chip.className = 'sp-saved-chip';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'sp-saved-load';
+      loadBtn.textContent = mix.name;
+      loadBtn.title = `Load "${mix.name}" (${mix.layers.length} layers)`;
+      loadBtn.addEventListener('click', () => {
+        activeSceneId = null;
+        void engine.loadMix(mix.layers).then(() => announce(`Loaded saved mix ${mix.name}.`));
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'sp-saved-del';
+      delBtn.textContent = '×';
+      delBtn.setAttribute('aria-label', `Delete saved mix ${mix.name}`);
+      delBtn.addEventListener('click', () => {
+        savedMixes = savedMixes.filter((m) => m.id !== mix.id);
+        persistSavedMixes(savedMixes);
+        renderSavedMixes();
+        announce(`Deleted saved mix ${mix.name}.`);
+      });
+
+      chip.append(loadBtn, delBtn);
+      savedList.append(chip);
+    }
+  }
+
+  function renderBrowserFilter() {
+    const q = searchQuery.trim().toLowerCase();
+    const snap = engine.getSnapshot();
+    const activeIds = new Set(snap.layers.map((l) => l.soundId));
+    const maxReached = snap.layers.length >= MAX_LAYERS;
+    let visible = 0;
+
+    for (const pill of soundPills) {
+      const id = pill.dataset.sound || '';
+      const cat = pill.dataset.cat || '';
+      const name = pill.dataset.name || '';
+      const tag = pill.dataset.tag || '';
+      const matchCat = activeCategory === 'All' || cat === activeCategory;
+      const matchQ = !q || name.includes(q) || cat.toLowerCase().includes(q) || tag.includes(q);
+      const show = matchCat && matchQ;
+      pill.hidden = !show;
+      if (show) visible++;
+
+      const active = activeIds.has(id);
+      pill.classList.toggle('is-active', active);
+      pill.setAttribute('aria-pressed', String(active));
+      pill.disabled = !active && maxReached;
+
+      const catBadge = pill.querySelector('.sp-sound-cat') as HTMLElement | null;
+      if (catBadge) catBadge.hidden = activeCategory !== 'All';
+    }
+
+    searchEmpty.hidden = visible > 0;
+    if (visible === 0) {
+      searchEmptyText.textContent = `No sounds match "${searchQuery.trim()}".`;
+    }
+  }
+
+  function renderRackAndStatus() {
+    const snap = engine.getSnapshot();
+    const count = snap.layers.length;
+    const isPlaying = count > 0 && !snap.paused && snap.audioState === 'running';
+
+    layerCountEl.textContent = `${count} / ${MAX_LAYERS} active`;
+    playBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    stopBtn.disabled = count === 0;
+    saveBtn.disabled = count === 0;
+    shareBtn.disabled = count === 0;
+
+    masterVolInput.value = String(Math.round(snap.masterVolume * 100));
+    masterVolVal.textContent = `${Math.round(snap.masterVolume * 100)}%`;
+    masterWarmthInput.value = String(Math.round(snap.masterWarmth * 100));
+    masterWarmthVal.textContent = `${Math.round(snap.masterWarmth * 100)}%`;
+
+    // Honest status pill
+    let tone = 'ready';
+    let label = 'WebAudio Ready · Pick a scene or press Play';
+    if (count > 0) {
+      const allMuted = snap.layers.every((l) => l.muted || l.volume === 0);
+      if (snap.paused || snap.audioState === 'suspended') {
+        tone = 'ready';
+        label = `Paused · ${count} layer${count === 1 ? '' : 's'} — click Play`;
+      } else if (snap.masterMuted || snap.masterVolume === 0 || allMuted) {
+        tone = 'muted';
+        label = 'Muted · 0% Output';
+      } else if (snap.soloSoundId) {
+        tone = 'solo';
+        const soloMeta = SOUND_MAP.get(snap.soloSoundId);
+        label = `Solo · ${soloMeta?.name ?? snap.soloSoundId}`;
+      } else {
+        tone = 'live';
+        label = `Live WebAudio · ${count} layer${count === 1 ? '' : 's'}`;
+      }
+    }
+    statusPill.className = `sp-pill sp-pill--${tone}`;
+    statusText.textContent = label;
+
+    sceneBtns.forEach((b) => {
+      const isActive = b.dataset.scene === activeSceneId;
+      b.classList.toggle('is-active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
+    });
+
+    // Rebuild layer strips safely via DOM APIs (no unsafe innerHTML)
+    layerRack.textContent = '';
+    emptyRack.hidden = count > 0;
+
+    for (const layer of snap.layers) {
+      const meta = SOUND_MAP.get(layer.soundId);
+      const name = meta?.name ?? layer.soundId;
+      const cat = meta?.category ?? 'Ambient';
+
+      const row = document.createElement('div');
+      row.className = `sp-layer-row${layer.muted ? ' is-muted' : ''}${layer.solo ? ' is-solo' : ''}`;
+
+      const info = document.createElement('div');
+      info.className = 'sp-layer-info';
+      const titleRow = document.createElement('div');
+      titleRow.className = 'sp-layer-title-row';
+      const dot = document.createElement('span');
+      dot.className = `sp-layer-dot${layer.muted ? ' is-muted' : ''}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const nameEl = document.createElement('span');
+      nameEl.className = 'sp-layer-name';
+      nameEl.textContent = name;
+      titleRow.append(dot, nameEl);
+
+      const catEl = document.createElement('span');
+      catEl.className = 'sp-layer-cat';
+      catEl.textContent = cat;
+      info.append(titleRow, catEl);
+
+      const sliders = document.createElement('div');
+      sliders.className = 'sp-layer-sliders';
+
+      const makeSlider = (
+        lbl: string,
+        min: number,
+        max: number,
+        val: number,
+        fmt: (v: number) => string,
+        cls: string,
+        onInput: (v: number) => void,
+        onDblClick?: () => void,
+      ) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'sp-range-wrap';
+        const metaRow = document.createElement('span');
+        metaRow.className = 'sp-range-meta';
+        const sLabel = document.createElement('span');
+        sLabel.textContent = lbl;
+        const sVal = document.createElement('span');
+        sVal.className = 'sp-mono';
+        sVal.textContent = fmt(val);
+        metaRow.append(sLabel, sVal);
+
+        const inp = document.createElement('input');
+        inp.type = 'range';
+        inp.min = String(min);
+        inp.max = String(max);
+        inp.value = String(val);
+        inp.className = cls;
+        inp.setAttribute('aria-label', `${lbl} for ${name}`);
+        if (onDblClick) {
+          inp.title = 'Double-click to center (C)';
+          inp.addEventListener('dblclick', onDblClick);
+        }
+        inp.addEventListener('input', () => {
+          const n = Number(inp.value);
+          sVal.textContent = fmt(n);
+          onInput(n);
+        });
+        wrap.append(metaRow, inp);
+        return wrap;
+      };
+
+      sliders.append(
+        makeSlider('Vol', 0, 100, Math.round(layer.volume * 100), (v) => `${v}%`, 'sp-range', (v) => {
+          engine.setLayerVolume(layer.soundId, v / 100);
+        }),
+        makeSlider(
+          'Pan',
+          -100,
+          100,
+          Math.round(layer.pan * 100),
+          (v) => formatPan(v / 100),
+          'sp-range sp-range--teal',
+          (v) => { engine.setLayerPan(layer.soundId, Math.abs(v) <= 4 ? 0 : v / 100); },
+          () => { engine.setLayerPan(layer.soundId, 0); },
+        ),
+        makeSlider('Tone', 0, 100, Math.round(layer.tone * 100), (v) => `${v}%`, 'sp-range sp-range--teal', (v) => {
+          engine.setLayerTone(layer.soundId, v / 100);
+        }),
+      );
+
+      const actions = document.createElement('div');
+      actions.className = 'sp-layer-actions';
+
+      const soloBtn = document.createElement('button');
+      soloBtn.type = 'button';
+      soloBtn.className = `sp-icon-btn${layer.solo ? ' is-solo' : ''}`;
+      soloBtn.textContent = 'S';
+      soloBtn.setAttribute('aria-pressed', String(layer.solo));
+      soloBtn.setAttribute('aria-label', `${layer.solo ? 'Unsolo' : 'Solo'} ${name}`);
+      soloBtn.title = layer.solo ? 'Unsolo' : 'Solo';
+      soloBtn.addEventListener('click', () => engine.toggleSolo(layer.soundId));
+
+      const muteBtn = document.createElement('button');
+      muteBtn.type = 'button';
+      muteBtn.className = `sp-icon-btn${layer.muted ? ' is-muted' : ''}`;
+      muteBtn.textContent = 'M';
+      muteBtn.setAttribute('aria-pressed', String(layer.muted));
+      muteBtn.setAttribute('aria-label', `${layer.muted ? 'Unmute' : 'Mute'} ${name}`);
+      muteBtn.title = layer.muted ? 'Unmute' : 'Mute';
+      muteBtn.addEventListener('click', () => engine.toggleMute(layer.soundId));
+
+      const div = document.createElement('span');
+      div.className = 'sp-action-sep';
+      div.setAttribute('aria-hidden', 'true');
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'sp-icon-btn sp-icon-btn--remove';
+      rmBtn.textContent = '×';
+      rmBtn.setAttribute('aria-label', `Remove ${name}`);
+      rmBtn.title = `Remove ${name}`;
+      rmBtn.addEventListener('click', () => {
+        activeSceneId = null;
+        engine.removeLayer(layer.soundId);
+        announce(`Removed ${name}`);
+      });
+
+      actions.append(soloBtn, muteBtn, div, rmBtn);
+      row.append(info, sliders, actions);
+      layerRack.append(row);
+    }
+
+    renderBrowserFilter();
+  }
+
+  engine.subscribe(() => renderRackAndStatus());
+
+  // Wire curated scenes
+  sceneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.scene;
+      if (!id) return;
+      activeSceneId = id;
+      void engine.loadScene(id).then((scene) => announce(`Playing scene ${scene.name}.`));
+    });
+  });
+
+  // Wire transport & master sliders
+  playBtn.addEventListener('click', async () => {
+    const snap = engine.getSnapshot();
+    if (snap.layers.length === 0) {
+      activeSceneId = CURATED_SCENES[0].id;
+      const scene = await engine.loadScene(CURATED_SCENES[0].id);
+      announce(`Playing ${scene.name}.`);
+      return;
+    }
+    if (snap.audioState === 'suspended') {
+      await engine.ensureRunning();
+      if (snap.paused) await engine.togglePause();
+      announce('Resumed soundscape.');
+      return;
+    }
+    const nowPaused = await engine.togglePause();
+    announce(nowPaused ? 'Paused soundscape.' : 'Resumed soundscape.');
+  });
+
+  stopBtn.addEventListener('click', () => {
+    activeSceneId = null;
+    clearSleepTimer(true);
+    engine.stopAll(240);
+    announce('Stopped all layers.');
+  });
+
+  masterVolInput.addEventListener('input', () => {
+    engine.setMasterVolume(Number(masterVolInput.value) / 100);
+  });
+
+  masterWarmthInput.addEventListener('input', () => {
+    engine.setMasterWarmth(Number(masterWarmthInput.value) / 100);
+  });
+
+  // Sleep timer
+  timerBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mins = Number(btn.dataset.timer);
+      if (timerMinutes === mins) {
+        clearSleepTimer(true);
+        announce('Sleep timer cancelled.');
+      } else {
+        startSleepTimer(mins);
+      }
+    });
+  });
+  timerCancel.addEventListener('click', () => {
+    clearSleepTimer(true);
+    announce('Sleep timer cancelled.');
+  });
+
+  // Save & Share Mix
+  saveBtn.addEventListener('click', () => {
+    const snap = engine.getSnapshot();
+    if (snap.layers.length === 0) return;
+    const name = saveNameInput.value.trim() || `Mix ${savedMixes.length + 1}`;
+    const entry: SavedMix = {
+      id: `mix-${Date.now()}`,
+      name,
+      layers: snap.layers.map((l) => ({ soundId: l.soundId, volume: l.volume, pan: l.pan, tone: l.tone })),
+    };
+    savedMixes = [entry, ...savedMixes.filter((m) => m.name.toLowerCase() !== name.toLowerCase())].slice(0, 16);
+    persistSavedMixes(savedMixes);
+    saveNameInput.value = '';
+    renderSavedMixes();
+    announce(`Saved mix ${name}.`);
+  });
+
+  saveNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !saveBtn.disabled) saveBtn.click();
+  });
+
+  shareBtn.addEventListener('click', async () => {
+    const snap = engine.getSnapshot();
+    if (snap.layers.length === 0) return;
+    const hash = encodeMixHash({
+      layers: snap.layers.map((l) => ({ soundId: l.soundId, volume: l.volume, pan: l.pan, tone: l.tone })),
+      masterVolume: snap.masterVolume,
+      masterWarmth: snap.masterWarmth,
+      breath: breathMode,
+    });
+    window.history.replaceState(null, '', hash);
+    const fullUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(fullUrl);
+    } catch {
+      // Clipboard may be blocked on insecure origins
+    }
+    shareBtn.textContent = 'Copied Link';
+    announce('Shareable mix link copied.');
+    setTimeout(() => { shareBtn.textContent = 'Share Link'; }, 1600);
+  });
+
+  // Category tabs with ArrowLeft/ArrowRight/Home/End roving keyboard nav
+  catTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      activeCategory = tab.dataset.cat || 'All';
+      catTabs.forEach((t) => {
+        const sel = t === tab;
+        t.classList.toggle('is-active', sel);
+        t.setAttribute('aria-selected', String(sel));
+        t.tabIndex = sel ? 0 : -1;
+      });
+      soundPanel.setAttribute('aria-labelledby', tab.id);
+      renderBrowserFilter();
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      let next = idx;
+      if (e.key === 'ArrowRight') next = (idx + 1) % catTabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + catTabs.length) % catTabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = catTabs.length - 1;
+      catTabs[next].click();
+      catTabs[next].focus();
+    });
+  });
+
+  // Sound pills
+  soundPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const id = pill.dataset.sound;
+      if (!id) return;
+      activeSceneId = null;
+      const snap = engine.getSnapshot();
+      if (snap.layers.some((l) => l.soundId === id)) {
+        engine.removeLayer(id);
+        announce(`Removed ${SOUND_MAP.get(id)?.name ?? id}.`);
+      } else {
+        void engine.addLayer(id, { volume: 0.52, pan: 0, tone: 0.55 }).then(() => {
+          announce(`Added ${SOUND_MAP.get(id)?.name ?? id}.`);
+        });
+      }
+    });
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderBrowserFilter();
+  });
+
+  clearSearchBtn.addEventListener('click', () => {
+    searchQuery = '';
+    searchInput.value = '';
+    activeCategory = 'All';
+    catTabs[0]?.click();
+    renderBrowserFilter();
+    searchInput.focus();
+  });
+
+  // Breathing Pacer buttons
+  function setPacerMode(nextMode: string) {
+    breathMode = nextMode;
+    breathStart = performance.now();
+    lastBreathPhase = 'off';
+    breathOverlay.hidden = breathMode === 'off';
+    if (breathMode === 'off') breathLive.textContent = '';
+    pacerBtns.forEach((b) => {
+      const active = b.dataset.pacer === breathMode;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  pacerBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPacerMode(btn.dataset.pacer || 'off');
+      announce(breathMode === 'off' ? 'Breathing pacer off.' : `Breathing pacer set to ${btn.textContent?.trim()}.`);
+    });
+  });
+
+  // Hydrate mix from URL hash if present
+  const hydrated = decodeMixHash(window.location.hash);
+  if (hydrated) {
+    if (hydrated.breath && hydrated.breath !== 'off') setPacerMode(hydrated.breath);
+    void engine.loadMix(hydrated.layers, {
+      masterVolume: hydrated.masterVolume,
+      masterWarmth: hydrated.masterWarmth,
+    }).catch(() => {});
+  }
+
+  // Spectrum Horizon Canvas with prefers-reduced-motion support
+  const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let reducedMotion = reducedMotionMq?.matches ?? false;
+  reducedMotionMq?.addEventListener('change', (e) => { reducedMotion = e.matches; });
+
+  const freqBuf = new Uint8Array(128);
+  function renderCanvasFrame(now: number) {
+    if (!ctx2d) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.max(1, Math.floor(rect.width * dpr));
+    const targetH = Math.max(1, Math.floor(rect.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx2d.clearRect(0, 0, w, h);
+
+    const grad = ctx2d.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(139, 92, 246, 0.10)');
+    grad.addColorStop(0.65, 'rgba(9, 9, 11, 0)');
+    grad.addColorStop(1, 'rgba(94, 234, 212, 0.07)');
+    ctx2d.fillStyle = grad;
+    ctx2d.fillRect(0, 0, w, h);
+
+    const baseY = h * 0.74;
+    ctx2d.strokeStyle = 'rgba(167, 139, 250, 0.22)';
+    ctx2d.lineWidth = 1 * dpr;
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, baseY);
+    ctx2d.lineTo(w, baseY);
+    ctx2d.stroke();
+
+    const snap = engine.getSnapshot();
+    const isPlaying = snap.layers.length > 0 && !snap.paused && snap.audioState === 'running';
+    const liveFreq = isPlaying ? engine.getFrequencyData(freqBuf) : null;
+    const bars = 48;
+    const step = w / bars;
+    const t = reducedMotion ? 0.6 : now * 0.0009;
+
+    ctx2d.beginPath();
+    for (let i = 0; i <= bars; i++) {
+      const x = i * step;
+      let amp: number;
+      if (liveFreq && !reducedMotion) {
+        const bin = Math.min(liveFreq.length - 1, Math.floor((i / bars) * 44));
+        amp = (liveFreq[bin] / 255) * (h * 0.44) + 3 * dpr;
+      } else if (isPlaying) {
+        amp = (0.34 + 0.24 * Math.sin(i * 0.22 + t)) * (h * 0.24);
+      } else {
+        amp = (Math.sin(i * 0.24 + t) * 0.5 + 0.5) * (h * 0.11) + 2 * dpr;
+      }
+      const y = baseY - amp;
+      if (i === 0) ctx2d.moveTo(x, y);
+      else ctx2d.lineTo(x, y);
+    }
+    ctx2d.strokeStyle = isPlaying ? '#5eead4' : 'rgba(167, 139, 250, 0.58)';
+    ctx2d.lineWidth = 2 * dpr;
+    ctx2d.stroke();
+
+    for (let j = 0; j < bars; j++) {
+      const bx = j * step + step * 0.3;
+      let bAmp: number;
+      if (liveFreq && !reducedMotion) {
+        const bin = Math.min(liveFreq.length - 1, Math.floor((j / bars) * 44));
+        bAmp = (liveFreq[bin] / 255) * (h * 0.38);
+      } else if (isPlaying) {
+        bAmp = (0.26 + 0.22 * Math.cos(j * 0.28 + t)) * (h * 0.20);
+      } else {
+        bAmp = (Math.cos(j * 0.3 + t * 0.7) * 0.5 + 0.5) * (h * 0.08);
+      }
+      ctx2d.fillStyle = j % 3 === 0 ? 'rgba(167, 139, 250, 0.58)' : 'rgba(94, 234, 212, 0.36)';
+      ctx2d.fillRect(bx, baseY - bAmp, Math.max(2 * dpr, step * 0.32), bAmp);
+    }
+
+    if (breathMode !== 'off') {
+      const bs = computeBreathState(breathMode, (now - breathStart) / 1000);
+      breathLabel.textContent = bs.label;
+      breathTime.textContent = `${bs.remainingSec.toFixed(1)}s`;
+      breathOrb.style.transform = reducedMotion ? 'scale(1)' : `scale(${(0.72 + bs.scale * 0.72).toFixed(2)})`;
+      if (bs.phase !== lastBreathPhase) {
+        lastBreathPhase = bs.phase;
+        breathLive.textContent = bs.label;
+      }
+    }
+  }
+
+  function animLoop(now: number) {
+    renderCanvasFrame(now);
+    if (!reducedMotion) {
+      requestAnimationFrame(animLoop);
+    }
+  }
+
+  renderSavedMixes();
+  renderRackAndStatus();
+  if (reducedMotion) {
+    renderCanvasFrame(performance.now());
+    setInterval(() => {
+      if (breathMode !== 'off' || engine.getSnapshot().layers.length > 0) {
+        renderCanvasFrame(performance.now());
+      }
+    }, 300);
+  } else {
+    requestAnimationFrame(animLoop);
+  }
+</script>
+
+<style>
+  .sp-landing-studio {
+    padding: 1.5rem 1.5rem 4rem;
+  }
+
+  .sp-shell {
+    max-width: 72rem;
+    margin: 0 auto;
+    background: #13141b;
+    border: 1px solid #27272a;
+    border-radius: 1.125rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    color: #f4f4f5;
+  }
+
+  .sp-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sp-intro {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .sp-kicker {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #a78bfa;
+    margin-bottom: 0.35rem;
+  }
+
+  .sp-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fafafa;
+    margin: 0;
+  }
+
+  .sp-lead {
+    margin: 0.45rem 0 0;
+    max-width: 44rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #b4b4c0;
+  }
+
+  .sp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 9999px;
+    background: #09090b;
+    border: 1px solid #52525b;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #f4f4f5;
+  }
+
+  .sp-pill-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #fbbf24;
+  }
+
+  .sp-pill--live .sp-pill-dot { background: #4ade80; }
+  .sp-pill--muted .sp-pill-dot { background: #f87171; }
+  .sp-pill--solo .sp-pill-dot { background: #5eead4; }
+
+  /* Horizon */
+  .sp-horizon {
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 0.875rem;
+    overflow: hidden;
+  }
+
+  .sp-horizon-head {
+    background: #1b1d27;
+    border-bottom: 1px solid #27272a;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .sp-horizon-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #f4f4f5;
+  }
+
+  .sp-pacer-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .sp-pacer-caption {
+    font-size: 0.78rem;
+    color: #b4b4c0;
+    margin-right: 0.25rem;
+  }
+
+  .sp-pacer-btn {
+    background: #09090b;
+    color: #b4b4c0;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .sp-pacer-btn:hover { color: #fafafa; border-color: #a78bfa; }
+  .sp-pacer-btn.is-active {
+    background: #2e1065;
+    border-color: #a78bfa;
+    color: #f5f3ff;
+  }
+
+  .sp-canvas-box {
+    position: relative;
+    height: 156px;
+    width: 100%;
+  }
+
+  .sp-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .sp-breath-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .sp-breath-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 9999px;
+    background: rgba(19, 20, 27, 0.92);
+    border: 1px solid rgba(94, 234, 212, 0.65);
+    backdrop-filter: blur(8px);
+  }
+
+  .sp-breath-orb {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 9999px;
+    background: #5eead4;
+    box-shadow: 0 0 14px rgba(94, 234, 212, 0.75);
+  }
+
+  .sp-breath-label { font-size: 0.9rem; font-weight: 700; color: #f4f4f5; }
+  .sp-breath-time { font-size: 0.82rem; font-family: ui-monospace, SFMono-Regular, monospace; color: #5eead4; font-variant-numeric: tabular-nums; }
+
+  /* Blocks & Scenes */
+  .sp-block { display: flex; flex-direction: column; gap: 0.75rem; }
+  .sp-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+  .sp-block-title { margin: 0; font-size: 1rem; font-weight: 700; color: #fafafa; }
+  .sp-block-sub { margin: 0.2rem 0 0; font-size: 0.82rem; color: #b4b4c0; }
+  .sp-block-hint { font-size: 0.78rem; color: #b4b4c0; }
+  .sp-mono { font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+
+  .sp-scenes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .sp-scene-card {
+    background: #1b1d27;
+    border: 1px solid #27272a;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .sp-scene-card:hover { background: #222534; border-color: #71717a; }
+  .sp-scene-card.is-active { background: #2e1065; border-color: #a78bfa; }
+
+  .sp-scene-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .sp-scene-name { font-size: 0.9rem; font-weight: 700; color: #fafafa; }
+  .sp-scene-badge { font-size: 0.74rem; font-weight: 600; color: #5eead4; }
+  .sp-scene-desc { font-size: 0.8rem; color: #b4b4c0; line-height: 1.35; }
+  .sp-scene-card.is-active .sp-scene-desc { color: #e9d5ff; }
+
+  /* Console */
+  .sp-console {
+    background: #1b1d27;
+    border: 1px solid #27272a;
+    border-radius: 0.875rem;
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .sp-console-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .sp-btn-primary {
+    background: #8b5cf6;
+    color: #ffffff;
+    border: 1px solid #a78bfa;
+    border-radius: 9999px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sp-btn-primary:hover { background: #7c3aed; }
+
+  .sp-btn-secondary {
+    background: #13141b;
+    color: #f4f4f5;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp-btn-secondary:hover:not(:disabled) { border-color: #f87171; color: #fecaca; }
+  .sp-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .sp-shell :global(.sp-range-wrap) { display: flex; flex-direction: column; gap: 0.25rem; min-width: 118px; }
+  .sp-shell :global(.sp-range-meta) { display: flex; justify-content: space-between; font-size: 0.75rem; color: #b4b4c0; }
+  .sp-shell :global(.sp-mono) { font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+
+  .sp-shell :global(.sp-range) {
+    width: 100%;
+    height: 6px;
+    accent-color: #a78bfa;
+    cursor: pointer;
+  }
+  .sp-shell :global(.sp-range--teal) { accent-color: #5eead4; }
+  .sp-shell :global(.sp-range:focus-visible) { outline: 2px solid #a78bfa; outline-offset: 4px; border-radius: 4px; }
+
+  .sp-timer-bar,
+  .sp-save-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .sp-timer-caption {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #b4b4c0;
+    font-weight: 600;
+  }
+
+  .sp-timer-countdown {
+    font-size: 0.84rem;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    color: #5eead4;
+    font-weight: 700;
+    padding: 0 0.25rem;
+  }
+
+  .sp-text-input {
+    width: 128px;
+    background: #09090b;
+    color: #f4f4f5;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.36rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .sp-text-input::placeholder { color: #b4b4c0; }
+
+  .sp-chip-btn {
+    background: #13141b;
+    color: #f4f4f5;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.36rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp-chip-btn:hover:not(:disabled) { border-color: #a78bfa; }
+  .sp-chip-btn.is-active { background: #0f2f2d; border-color: #5eead4; color: #5eead4; }
+  .sp-chip-btn--teal:hover:not(:disabled) { border-color: #5eead4; color: #5eead4; }
+  .sp-chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Saved Mixes */
+  .sp-saved-wrap { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .sp-saved-caption { font-size: 0.8rem; color: #b4b4c0; font-weight: 600; }
+  .sp-saved-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sp-shell :global(.sp-saved-chip) {
+    display: inline-flex;
+    align-items: center;
+    background: #1b1d27;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .sp-shell :global(.sp-saved-load) {
+    background: none; border: none; color: #f4f4f5; font-size: 0.8rem; font-weight: 600; padding: 0.35rem 0.65rem 0.35rem 0.85rem; cursor: pointer;
+  }
+  .sp-shell :global(.sp-saved-load:hover) { color: #a78bfa; }
+  .sp-shell :global(.sp-saved-del) {
+    background: none; border: none; border-left: 1px solid #27272a; color: #b4b4c0; font-size: 0.95rem; padding: 0.3rem 0.65rem; cursor: pointer;
+  }
+  .sp-shell :global(.sp-saved-del:hover) { color: #f87171; }
+
+  /* Dynamic Layer Rack (global scoped to .sp-shell for JS-created strips) */
+  .sp-layer-rack { display: flex; flex-direction: column; gap: 0.5rem; }
+  .sp-empty-rack {
+    background: #1b1d27;
+    border: 1px dashed #52525b;
+    border-radius: 0.75rem;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    color: #b4b4c0;
+    font-size: 0.88rem;
+  }
+  .sp-empty-rack p { margin: 0; }
+  .sp-shortcuts { margin-top: 0.4rem !important; font-size: 0.78rem; color: #a1a1aa; }
+
+  .sp-shell :global(.sp-layer-row) {
+    display: grid;
+    grid-template-columns: minmax(140px, 195px) 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    background: #1b1d27;
+    border: 1px solid #27272a;
+    border-radius: 0.75rem;
+  }
+  .sp-shell :global(.sp-layer-row.is-solo) { border-color: #5eead4; }
+  .sp-shell :global(.sp-layer-row.is-muted) { opacity: 0.72; }
+  .sp-shell :global(.sp-layer-info) { display: flex; flex-direction: column; gap: 0.18rem; min-width: 0; }
+  .sp-shell :global(.sp-layer-title-row) { display: flex; align-items: center; gap: 0.5rem; }
+  .sp-shell :global(.sp-layer-dot) { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex-shrink: 0; }
+  .sp-shell :global(.sp-layer-dot.is-muted) { background: #a1a1aa; }
+  .sp-shell :global(.sp-layer-name) { font-size: 0.88rem; font-weight: 700; color: #fafafa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp-shell :global(.sp-layer-cat) { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #5eead4; font-weight: 600; }
+  .sp-shell :global(.sp-layer-sliders) { display: grid; grid-template-columns: repeat(3, minmax(92px, 1fr)); gap: 0.85rem; }
+  .sp-shell :global(.sp-layer-actions) { display: flex; align-items: center; gap: 0.4rem; }
+  .sp-shell :global(.sp-icon-btn) {
+    min-width: 32px; height: 32px; border-radius: 0.5rem; border: 1px solid #52525b; background: #13141b; color: #f4f4f5;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .sp-shell :global(.sp-icon-btn.is-solo) { background: #0f2f2d; border-color: #5eead4; color: #5eead4; }
+  .sp-shell :global(.sp-icon-btn.is-muted) { background: #3a161c; border-color: #f87171; color: #fecaca; }
+  .sp-shell :global(.sp-icon-btn--remove) { font-size: 1.05rem; }
+  .sp-shell :global(.sp-icon-btn--remove:hover) { border-color: #f87171; color: #fecaca; }
+  .sp-shell :global(.sp-action-sep) { width: 1px; height: 20px; background: #27272a; margin: 0 2px; }
+
+  /* 50-Sound Browser */
+  .sp-browser-block { border-top: 1px solid #27272a; padding-top: 1.25rem; }
+  .sp-browser-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .sp-search-label { flex: 0 1 280px; width: 100%; }
+  .sp-search-input {
+    width: 100%;
+    background: #09090b;
+    color: #f4f4f5;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.84rem;
+  }
+  .sp-search-input::placeholder { color: #b4b4c0; }
+
+  .sp-cat-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .sp-cat-tab {
+    display: inline-flex; align-items: center; gap: 0.38rem;
+    background: #1b1d27; color: #b4b4c0; border: 1px solid #27272a;
+    border-radius: 9999px; padding: 0.36rem 0.8rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .sp-cat-tab:hover { color: #fafafa; border-color: #71717a; }
+  .sp-cat-tab.is-active { background: #8b5cf6; color: #ffffff; border-color: #a78bfa; }
+  .sp-cat-count { font-size: 0.72rem; opacity: 0.85; font-family: ui-monospace, SFMono-Regular, monospace; }
+
+  .sp-sound-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sp-sound-pill {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    background: #1b1d27; color: #f4f4f5; border: 1px solid #27272a;
+    border-radius: 9999px; padding: 0.44rem 0.85rem; font-size: 0.83rem; font-weight: 500; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .sp-sound-pill:hover:not(:disabled) { border-color: #a78bfa; background: #222534; }
+  .sp-sound-pill.is-active { background: #2e1065; border-color: #a78bfa; color: #f5f3ff; }
+  .sp-sound-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sp-sound-dot { width: 7px; height: 7px; border-radius: 50%; background: #52525b; }
+  .sp-sound-pill.is-active .sp-sound-dot { background: #5eead4; box-shadow: 0 0 8px rgba(94, 234, 212, 0.75); }
+  .sp-sound-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #b4b4c0; }
+
+  .sp-search-empty {
+    display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+    padding: 1.25rem; background: #1b1d27; border-radius: 0.75rem; color: #b4b4c0; font-size: 0.86rem;
+  }
+
+  .sp-shell :global(button:focus-visible),
+  .sp-shell :global(input:focus-visible) {
+    outline: 2px solid #a78bfa;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 780px) {
+    .sp-landing-studio { padding: 1rem 1rem 3rem; }
+    .sp-shell { padding: 1rem; }
+    .sp-shell :global(.sp-layer-row) { grid-template-columns: 1fr; gap: 0.75rem; }
+    .sp-shell :global(.sp-layer-sliders) { grid-template-columns: 1fr; }
+    .sp-shell :global(.sp-layer-actions) { justify-content: flex-end; }
+  }
+</style>

@@ -132,7 +132,7 @@ Returns current mixer state.
 }
 ```
 
-`timer` is `null` when no timer is active, or an object `{ "endsAt": "<ISO timestamp>", "remainingMs": 1740000 }` when a timer is running.
+`timer` is `null` when no timer is active, or `{ "endTime": 1767051000000 }` (Unix epoch milliseconds) when a timer is running.
 
 `masterVolume` is 0.0–1.0 (default `1.0`).
 
@@ -202,13 +202,11 @@ Get the current timer state.
 
 ```json
 {
-  "active": true,
-  "endsAt": "2026-03-29T23:30:00.000Z",
-  "remainingMs": 1740000
+  "endTime": 1767051000000
 }
 ```
 
-Returns `{ "active": false }` when no timer is running.
+Returns `{ "endTime": null }` when no timer is running.
 
 ---
 
@@ -217,12 +215,12 @@ Returns `{ "active": false }` when no timer is running.
 Start a sleep timer. When the timer expires, all layers stop automatically.
 
 ```json
-{ "durationMs": 1800000 }
+{ "minutes": 30 }
 ```
 
-Common durations: 900000 (15m), 1800000 (30m), 3600000 (1h), 7200000 (2h).
+Accepts `minutes` between `1` and `480` (common presets: `15`, `30`, `60`, `120`).
 
-Returns: `{ "endsAt": "<ISO timestamp>" }`
+Returns: `{ "endTime": 1767051000000 }`
 
 Starting a new timer while one is active replaces the existing timer.
 

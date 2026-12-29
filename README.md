@@ -15,9 +15,9 @@
   <a href="https://www.bestpractices.dev/projects/17719"><img src="https://www.bestpractices.dev/projects/17719/badge" alt="OpenSSF Best Practices" /></a>
 </p>
 
-Ambient sound mixer for focus and nervous system regulation. 50 layered sounds across 10 categories with per-layer volume control and device routing.
+Ambient soundscape mixer for focus and nervous system regulation. 50 layered procedural sounds across 10 categories with per-layer volume, stereo pan, warmth filtering, breathing regulation pacer, sleep fade-out, and optional native device routing.
 
-Powered by [sonic-core](https://github.com/mcp-tool-shop-org/sonic-core) and [sonic-runtime](https://github.com/mcp-tool-shop-org/sonic-runtime).
+Play immediately in your browser at the [live Soundscape Studio](https://mcp-tool-shop-org.github.io/stillpoint/#studio) or standalone via `@stillpoint/ui` (zero downloads), or pair with [sonic-core](https://github.com/mcp-tool-shop-org/sonic-core) and [sonic-runtime](https://github.com/mcp-tool-shop-org/sonic-runtime) for OpenAL Soft hardware routing and custom WAV folders.
 
 ## Architecture
 

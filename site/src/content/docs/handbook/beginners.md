@@ -7,26 +7,24 @@ sidebar:
 
 ## What is Stillpoint?
 
-Stillpoint is a local ambient sound mixer that layers multiple sounds on top of each other for focus, relaxation, or background atmosphere. Think of it as a personal sound environment you control entirely on your own machine — no accounts, no cloud, no subscriptions.
+Stillpoint is a local-first ambient soundscape mixer that layers multiple sounds on top of each other for focus, relaxation, or background atmosphere. Think of it as a personal sound environment you control entirely on your own machine — no accounts, no cloud, no subscriptions.
 
-You pick sounds from a catalog of 50 ambient loops (rain, ocean, fire, noise, drones, and more), stack as many as you want, and adjust each layer's volume independently.
+You can try all 50 sounds right away in the [Interactive Soundscape Studio](/stillpoint/#studio) using built-in browser WebAudio synthesis, or run the standalone React UI locally with zero extra audio downloads. When you want hardware device routing or custom `.wav` files on desktop, you can optionally connect `sonic-runtime`.
 
 ## Who is it for?
 
 - People who use ambient sound to concentrate while working or studying
-- Anyone who finds background noise helpful for nervous system regulation
+- Anyone who finds background noise and gentle breathing pacers helpful for nervous system regulation
 - Developers exploring the sonic-core audio platform
 - Users who want a local-first, privacy-respecting sound mixer
 
-Stillpoint is not a music player, not a therapy app, and not a DAW. It plays looping ambient sounds — nothing more.
+Stillpoint is not a music player, not a therapy app, and not a DAW. It layers ambient soundscapes cleanly — nothing more.
 
 ## Prerequisites
 
-Before you begin, make sure you have:
-
-1. **Node.js 20 or later** — download from [nodejs.org](https://nodejs.org/)
-2. **sonic-runtime binary** — the C# NativeAOT audio engine that does the actual playback. Build it from the [sonic-runtime repo](https://github.com/mcp-tool-shop-org/sonic-runtime) or use a pre-built binary.
-3. **Ambient WAV files** — Stillpoint ships a catalog of 50 sound IDs, but it needs the corresponding WAV files on disk. Set the `AMBIENT_WAVS_PATH` environment variable to point to your WAV directory, or place them at the default path.
+- **Web Studio (Instant):** Any modern browser — zero install required.
+- **Standalone Local UI:** **Node.js 20 or later** ([nodejs.org](https://nodejs.org/)) — plays all 50 procedural sounds via WebAudio right out of the box.
+- **Optional Native Audio Backend:** If you want OpenAL Soft hardware output routing or custom WAV files, add the C# NativeAOT **sonic-runtime binary** ([sonic-runtime repo](https://github.com/mcp-tool-shop-org/sonic-runtime)) and set `AMBIENT_WAVS_PATH` to your WAV directory.
 
 ## Installation
 
