@@ -7,7 +7,7 @@
   ],
   "breaks": [
     {
-      "doors": 2,
+      "doors": 3,
       "importedBy": [
         "site"
       ],
@@ -22,12 +22,20 @@
       "calledBy": [
         "ui"
       ],
-      "doors": 1,
+      "doors": 2,
       "importedBy": [],
       "importedByTests": [],
       "kind": "part",
       "name": "server",
       "partLabel": "server"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "desktop",
+      "partLabel": "desktop"
     },
     {
       "kind": "place",
@@ -42,36 +50,130 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
-      "changed": 9,
+      "changed": 0,
       "moved": 0,
-      "parts": 4,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "Release (.github/workflows/release.yml) is a new door. It starts when a tag matching `v*` is pushed; or by hand. It runs apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/domain-fuzz.test.ts, packages/server/src/__tests__/soundscape-engine.test.ts and 4 more. It checks apps/desktop/src-tauri/src/main.rs.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "apps/desktop/src-tauri/build.rs",
+          "apps/desktop/src-tauri/src/main.rs",
+          "packages/server/src/__tests__/domain-fuzz.test.ts",
+          "packages/server/src/__tests__/soundscape-engine.test.ts",
+          "packages/server/src/routes/api.test.ts",
+          "packages/server/src/routes/events.test.ts",
+          "packages/ui/src/",
+          "packages/ui/vite.config.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "CHANGELOG.md is now also read by .github/workflows/release.yml.",
+        "subjects": [
+          "CHANGELOG.md",
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "apps/desktop/package.json is now also read by .github/workflows/release.yml.",
+        "subjects": [
+          "apps/desktop/package.json",
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "apps/desktop/src-tauri/tauri.conf.json is now read by .github/workflows/release.yml.",
+        "subjects": [
+          "apps/desktop/src-tauri/tauri.conf.json",
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 3 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-29; 9 files changed content.",
+        "sentence": "1 file added, across 1 part.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a940c54c1d3ecf8b67d9a9d1d7b4c91a612d7f13",
-      "generatedAt": "2026-12-29T17:38:25.369Z"
+      "commit": "aa1fc5bef83887517a31337ba80869fb7c5c06a4",
+      "generatedAt": "2026-12-29T21:03:52.747Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "aa1fc5bef83887517a31337ba80869fb7c5c06a4",
+  "commit": "04ec36d47fdede028a1fd0956d22c9de90887486",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly TypeScript (30 files), JavaScript (4), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 4 doors; CI and Deploy site to GitHub Pages each reach 2 parts, and CI is followed because it comes first by name. It deploys a site to GitHub Pages. stillpoint is a desktop app built from apps/desktop/src-tauri (nothing ships it).",
+  "derived": "7 parts, mostly TypeScript (30 files), JavaScript (4), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; the busiest is Release, which reaches 3 parts. It deploys a site to GitHub Pages. People install the stillpoint desktop app.",
   "doors": [
+    {
+      "checks": [
+        "apps/desktop/src-tauri/src/main.rs"
+      ],
+      "checksCount": 1,
+      "checksMore": 0,
+      "file": ".github/workflows/release.yml",
+      "id": ".github/workflows/release.yml",
+      "landings": [
+        "apps/desktop/src-tauri/gen/schemas/"
+      ],
+      "name": "Release",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "desktop",
+          "depth": 0,
+          "files": 2
+        },
+        {
+          "boundary": "server",
+          "depth": 0,
+          "files": 10
+        },
+        {
+          "boundary": "ui",
+          "depth": 0,
+          "files": 13
+        }
+      ],
+      "runs": [
+        "packages/server/src/__tests__/domain-fuzz.test.ts",
+        "packages/server/src/__tests__/soundscape-engine.test.ts",
+        "packages/server/src/routes/api.test.ts",
+        "packages/server/src/routes/events.test.ts",
+        "apps/desktop/src-tauri/build.rs",
+        "packages/ui/src/",
+        "packages/ui/vite.config.ts"
+      ],
+      "runsCount": 7,
+      "runsMore": 14,
+      "sends": [
+        "creates a GitHub release"
+      ],
+      "stages": [],
+      "triggers": [
+        "when a tag matching `v*` is pushed",
+        "or by hand"
+      ]
+    },
     {
       "checks": [],
       "checksCount": 0,
@@ -175,7 +277,6 @@
     },
     {
       "app": "desktop",
-      "builtFrom": "apps/desktop/src-tauri",
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
@@ -199,8 +300,7 @@
       "runsMore": 0,
       "sends": [],
       "stages": [],
-      "triggers": [],
-      "unshipped": true
+      "triggers": []
     }
   ],
   "duplicates": [],
@@ -234,14 +334,14 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T21:03:52.747Z",
+  "generatedAt": "2026-12-29T21:04:29.232Z",
   "limits": [
     "2 writes and 15 reads go to a path their caller passes, not to this repository.",
-    "4 test files under `packages/server/src/` are not run by CI on Linux, where the shell expands `**` as one directory level.",
+    "4 test files under `packages/server/src/` are not run by Release and CI on Linux, where the shell expands `**` as one directory level.",
     "ui calls server over HTTP at 14 routes, a link no import shows: the map draws it, and no door's reach follows it.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
-  "mainDoor": ".github/workflows/ci.yml",
+  "mainDoor": ".github/workflows/release.yml",
   "partLabels": {
     ".claude": ".claude",
     ".github": ".github",
@@ -252,7 +352,12 @@
     "ui": "ui"
   },
   "parts": 7,
-  "readers": [],
+  "readers": [
+    {
+      "readers": [],
+      "target": "apps/desktop/src-tauri/gen/schemas/"
+    }
+  ],
   "repo": "mcp-tool-shop-org/stillpoint",
   "sequences": [],
   "startDoor": ".github/workflows/ci.yml",
