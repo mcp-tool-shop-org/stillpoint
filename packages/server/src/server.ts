@@ -48,3 +48,8 @@ export function createServer(
 
   return app;
 }
+
+/** The mixer API has local authority and must only accept loopback traffic. */
+export function listenLocal(app: ReturnType<typeof createServer>, port: number, ready: () => void) {
+  return app.listen(port, "127.0.0.1", ready);
+}
