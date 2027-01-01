@@ -1,6 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import type { SonicEngine } from "@sonic-core/engine";
-import type { Source } from "@sonic-core/types";
+import type { MixerEngine, Source } from "../engine-manager.js";
 import type { RegulatorState } from "../state.js";
 import { MAX_LAYERS } from "../state.js";
 import {
@@ -14,7 +13,7 @@ import * as presetStore from "../preset-store.js";
 const PLAY_TIMEOUT = 10_000;
 
 export function apiRouter(
-  engine: SonicEngine,
+  engine: MixerEngine,
   state: RegulatorState,
 ): Router {
   const router = Router();

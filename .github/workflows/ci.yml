@@ -49,6 +49,7 @@ jobs:
       - name: Atlas check
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
       - run: npm ci
+      - run: npm run build --workspace=packages/server
       - run: npm run build --workspace=packages/ui
       - run: npx tsc --noEmit --project packages/ui/tsconfig.json
       - id: tests

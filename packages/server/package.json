@@ -17,12 +17,11 @@
   ],
   "scripts": {
     "dev": "tsx watch src/bin.ts",
-    "build": "tsc -b",
-    "test": "node --import tsx/esm --test src/**/*.test.ts"
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx/esm --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@sonic-core/engine": "^1.0.0",
-    "@sonic-core/types": "^1.0.0",
     "express": "^5.3.0",
     "cors": "^2.8.5"
   },
@@ -33,5 +32,13 @@
     "fast-check": "^4.11.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "@sonic-core/engine": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@sonic-core/engine": {
+      "optional": true
+    }
   }
 }
