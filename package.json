@@ -10,7 +10,7 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "verify": "npm test && npm run build --workspace=packages/ui"
+    "verify": "npm run build --workspace=packages/server && npm test && npm run build --workspace=packages/ui"
   },
   "engines": {
     "node": ">=20"

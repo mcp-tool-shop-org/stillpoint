@@ -99,7 +99,7 @@ export interface EngineSnapshot {
 }
 
 export class StillpointWebAudioEngine {
-  constructor(options?: { createAudioContext?: () => AudioContext });
+  constructor(options?: { createAudioContext?: () => AudioContext; random?: () => number });
   subscribe(listener: (snap: EngineSnapshot) => void): () => void;
   ensureRunning(): Promise<string>;
   addLayer(soundId: string, options?: { volume?: number; pan?: number; tone?: number; fadeSec?: number }): Promise<string>;

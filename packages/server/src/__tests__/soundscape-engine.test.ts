@@ -95,6 +95,50 @@ function makeMockAudioContext() {
   return { ctx: ctx as unknown as AudioContext, created };
 }
 
+it("admits only one voice per sound and enforces the cap after concurrent resumes", async () => {
+  const { ctx, created } = makeMockAudioContext();
+  let release!: () => void;
+  const resumed = new Promise<void>(resolve => { release = resolve; });
+  ctx.resume = () => resumed;
+  const engine = new StillpointWebAudioEngine({ createAudioContext: () => ctx, random: () => 0.5 });
+  try {
+    const sounds = SOUNDS.slice(0, MAX_LAYERS + 1);
+    const pending = [engine.addLayer(sounds[0].id), ...sounds.map(s => engine.addLayer(s.id))];
+    release();
+    const results = await Promise.allSettled(pending);
+    assert.equal(results[0].status, "fulfilled");
+    assert.deepEqual(results[0], results[1]);
+    assert.equal(results.at(-1)?.status, "rejected");
+    assert.equal(engine.getSnapshot().layers.length, MAX_LAYERS);
+    assert.equal(created.panners, MAX_LAYERS);
+  } finally {
+    engine.dispose();
+  }
+});
+
+it("cannot create a voice when a suspended context resumes after disposal", async () => {
+  const { ctx, created } = makeMockAudioContext();
+  const engine = new StillpointWebAudioEngine({ createAudioContext: () => ctx });
+  const request = engine.addLayer("summer-night");
+  engine.dispose();
+  await assert.rejects(request, /cancelled/);
+  assert.equal(created.panners, 0);
+});
+
+it("stops stochastic callbacks during a pending fade before closing the context", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const { ctx, created } = makeMockAudioContext();
+  const engine = new StillpointWebAudioEngine({ createAudioContext: () => ctx, random: () => 0.5 });
+  await engine.addLayer("summer-night");
+  t.mock.timers.tick(5_000);
+  engine.removeLayer("summer-night", 10_000);
+  engine.dispose();
+  const counts = { ...created };
+  assert.equal(counts.closed, true);
+  t.mock.timers.tick(30_000);
+  assert.deepEqual(created, counts);
+});
+
 describe("stillpoint-audio-core catalog parity & recipes", () => {
   it("matches @stillpoint/server CATEGORIES and SOUNDS 1:1 across all 50 sounds", () => {
     assert.deepStrictEqual([...CATEGORIES], [...SERVER_CATEGORIES]);

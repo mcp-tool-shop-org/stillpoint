@@ -399,7 +399,7 @@ export const SOUND_RECIPES = Object.freeze({
 // Stereo Noise Buffer Bank (6s decorrelated L/R — generated lazily once)
 // ---------------------------------------------------------------------------
 
-function createNoiseBuffers(ctx) {
+function createNoiseBuffers(ctx, random) {
   const sr = ctx.sampleRate || 44100;
   const length = Math.max(44100, Math.floor(sr * 6));
 
@@ -419,7 +419,7 @@ function createNoiseBuffers(ctx) {
 
     for (let i = 0; i < length; i++) {
       // Softened Gaussian-like white noise via sum of two uniforms
-      const raw = (Math.random() + Math.random() - 1.0);
+      const raw = (random() + random() - 1.0);
       w[i] = raw * 0.75;
 
       // Paul Kellet 7-pole pink noise filter
@@ -467,18 +467,19 @@ function toneToCutoffHz(tone) {
 // Voice Factory — Synthesizes Each Sound Recipe Cleanly
 // ---------------------------------------------------------------------------
 
-function startLoopingBuffer(ctx, buffer, dest, offsetRatio = Math.random()) {
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.loop = true;
-  src.connect(dest);
-  src.start(0, offsetRatio * Math.max(0.1, buffer.duration - 0.2));
-  return src;
-}
+function buildVoiceGraph(ctx, buffers, recipe, destination, random) {
+  function startLoopingBuffer(ctx, buffer, dest, offsetRatio = random()) {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.connect(dest);
+    src.start(0, offsetRatio * Math.max(0.1, buffer.duration - 0.2));
+    return src;
+  }
 
-function buildVoiceGraph(ctx, buffers, recipe, destination) {
+
   const stops = [];
-  const timers = [];
+  const timers = new Set();
   const cleanups = [];
 
   const registerSource = (node) => {
@@ -486,13 +487,16 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
     return node;
   };
   const schedule = (fn, ms) => {
-    const id = setTimeout(fn, ms);
-    timers.push(id);
+    const id = setTimeout(() => {
+      timers.delete(id);
+      if (alive) fn();
+    }, ms);
+    timers.add(id);
     return id;
   };
   const repeat = (fn, ms) => {
-    const id = setInterval(fn, ms);
-    timers.push(id);
+    const id = setInterval(() => { if (alive) fn(); }, ms);
+    timers.add(id);
     return id;
   };
 
@@ -549,15 +553,15 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "square";
-        osc.frequency.value = 1800 + Math.random() * 4200;
+        osc.frequency.value = 1800 + random() * 4200;
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.04 + Math.random() * 0.04, now + 0.001);
+        g.gain.linearRampToValueAtTime(0.04 + random() * 0.04, now + 0.001);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.007);
         osc.connect(g);
         g.connect(voiceGain);
         osc.start(now);
         osc.stop(now + 0.01);
-        schedule(triggerTick, 70 + Math.random() * 240);
+        schedule(triggerTick, 70 + random() * 240);
       };
       schedule(triggerTick, 120);
     }
@@ -605,18 +609,18 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
       const [lo, hi] = recipe.dropFreq || [1600, 4200];
-      bp.frequency.value = lo + Math.random() * (hi - lo);
+      bp.frequency.value = lo + random() * (hi - lo);
       bp.Q.value = recipe.dropQ || 4.0;
       const env = ctx.createGain();
-      const peak = 0.06 + Math.random() * 0.14;
+      const peak = 0.06 + random() * 0.14;
       env.gain.setValueAtTime(0.0001, now);
       env.gain.linearRampToValueAtTime(peak, now + 0.002);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.018 + Math.random() * 0.024);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.018 + random() * 0.024);
       src.connect(bp);
       bp.connect(env);
       env.connect(voiceGain);
-      src.start(now, Math.random() * Math.max(0.2, buffers.white.duration - 0.1), 0.05);
-      schedule(spawnDrop, meanMs * (0.45 + Math.random() * 1.15));
+      src.start(now, random() * Math.max(0.2, buffers.white.duration - 0.1), 0.05);
+      schedule(spawnDrop, meanMs * (0.45 + random() * 1.15));
     };
     schedule(spawnDrop, 140);
 
@@ -633,20 +637,20 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
         lpT.frequency.setValueAtTime(th.lp * 1.9, now);
         lpT.frequency.exponentialRampToValueAtTime(Math.max(42, th.lp * 0.6), now + 4.8);
         const env = ctx.createGain();
-        const peak = th.gain * (0.65 + Math.random() * 0.4);
+        const peak = th.gain * (0.65 + random() * 0.4);
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(peak, now + 0.22 + Math.random() * 0.35);
+        env.gain.linearRampToValueAtTime(peak, now + 0.22 + random() * 0.35);
         env.gain.linearRampToValueAtTime(peak * 0.55, now + 1.4);
         env.gain.linearRampToValueAtTime(peak * 0.72, now + 2.1);
         env.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
         src.connect(lpT);
         lpT.connect(env);
         env.connect(voiceGain);
-        src.start(now, Math.random() * 0.5, 5.8);
-        const nextMs = (th.minSec + Math.random() * (th.maxSec - th.minSec)) * 1000;
+        src.start(now, random() * 0.5, 5.8);
+        const nextMs = (th.minSec + random() * (th.maxSec - th.minSec)) * 1000;
         schedule(spawnThunder, nextMs);
       };
-      schedule(spawnThunder, 1600 + Math.random() * 2400);
+      schedule(spawnThunder, 1600 + random() * 2400);
     }
   } else if (kind === "water") {
     const bp = ctx.createBiquadFilter();
@@ -709,12 +713,12 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const env = ctx.createGain();
-      const fStart = recipe.bubbleMin + Math.random() * (recipe.bubbleMax - recipe.bubbleMin);
-      const dur = 0.025 + Math.random() * 0.038;
+      const fStart = recipe.bubbleMin + random() * (recipe.bubbleMax - recipe.bubbleMin);
+      const dur = 0.025 + random() * 0.038;
       osc.type = "sine";
       osc.frequency.setValueAtTime(fStart, now);
-      osc.frequency.exponentialRampToValueAtTime(fStart * (1.45 + Math.random() * 0.5), now + dur);
-      const amp = recipe.echo ? 0.28 : 0.10 + Math.random() * 0.08;
+      osc.frequency.exponentialRampToValueAtTime(fStart * (1.45 + random() * 0.5), now + dur);
+      const amp = recipe.echo ? 0.28 : 0.10 + random() * 0.08;
       env.gain.setValueAtTime(0.0001, now);
       env.gain.linearRampToValueAtTime(amp, now + 0.004);
       env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
@@ -722,7 +726,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       env.connect(bubbleDest);
       osc.start(now);
       osc.stop(now + dur + 0.01);
-      schedule(spawnBubble, meanMs * (0.4 + Math.random() * 1.3));
+      schedule(spawnBubble, meanMs * (0.4 + random() * 1.3));
     };
     schedule(spawnBubble, 180);
   } else if (kind === "ocean") {
@@ -846,16 +850,16 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       src.buffer = buffers.white;
       const hp = ctx.createBiquadFilter();
       hp.type = "bandpass";
-      hp.frequency.value = 2400 + Math.random() * 3600;
+      hp.frequency.value = 2400 + random() * 3600;
       hp.Q.value = 2.8;
       const env = ctx.createGain();
-      const peak = (0.18 + Math.random() * 0.34) * recipe.bright;
+      const peak = (0.18 + random() * 0.34) * recipe.bright;
       env.gain.setValueAtTime(0.0001, now);
       env.gain.linearRampToValueAtTime(peak, now + 0.001);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.006 + Math.random() * 0.012);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.006 + random() * 0.012);
       src.connect(hp); hp.connect(env); env.connect(voiceGain);
-      src.start(now, Math.random() * Math.max(0.2, buffers.white.duration - 0.05), 0.025);
-      schedule(spawnCrackle, crackleMeanMs * (0.25 + Math.random() * 1.6));
+      src.start(now, random() * Math.max(0.2, buffers.white.duration - 0.05), 0.025);
+      schedule(spawnCrackle, crackleMeanMs * (0.25 + random() * 1.6));
     };
     schedule(spawnCrackle, 90);
 
@@ -867,15 +871,15 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       const osc = ctx.createOscillator();
       const env = ctx.createGain();
       osc.type = "triangle";
-      const f0 = 520 + Math.random() * 680;
+      const f0 = 520 + random() * 680;
       osc.frequency.setValueAtTime(f0, now);
       osc.frequency.exponentialRampToValueAtTime(140, now + 0.018);
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.14 + Math.random() * 0.14, now + 0.002);
+      env.gain.linearRampToValueAtTime(0.14 + random() * 0.14, now + 0.002);
       env.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
       osc.connect(env); env.connect(voiceGain);
       osc.start(now); osc.stop(now + 0.028);
-      schedule(spawnPop, popMeanMs * (0.35 + Math.random() * 1.65));
+      schedule(spawnPop, popMeanMs * (0.35 + random() * 1.65));
     };
     schedule(spawnPop, 260);
   } else if (kind === "night") {
@@ -894,14 +898,14 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       if (!alive) return;
       const now = ctx.currentTime;
       const freqs = recipe.cricketFreqs || [4200];
-      const baseHz = freqs[Math.floor(Math.random() * freqs.length)] * (0.985 + Math.random() * 0.03);
-      const pulses = 3 + Math.floor(Math.random() * 2);
+      const baseHz = freqs[Math.floor(random() * freqs.length)] * (0.985 + random() * 0.03);
+      const pulses = 3 + Math.floor(random() * 2);
       const osc = ctx.createOscillator();
       const env = ctx.createGain();
       osc.type = "sine";
       osc.frequency.value = baseHz;
       env.gain.setValueAtTime(0.0001, now);
-      const amp = recipe.chirpGain * (0.65 + Math.random() * 0.45);
+      const amp = recipe.chirpGain * (0.65 + random() * 0.45);
       for (let i = 0; i < pulses; i++) {
         const t0 = now + i * 0.055;
         env.gain.setValueAtTime(0.0001, t0);
@@ -911,7 +915,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       osc.connect(env); env.connect(voiceGain);
       osc.start(now);
       osc.stop(now + pulses * 0.055 + 0.02);
-      schedule(spawnChirp, meanMs * (0.5 + Math.random() * 1.1));
+      schedule(spawnChirp, meanMs * (0.5 + random() * 1.1));
     };
     schedule(spawnChirp, 320);
   } else if (kind === "drone") {
@@ -937,7 +941,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
         const og = ctx.createGain();
         osc.type = recipe.wave || "triangle";
         osc.frequency.value = hz;
-        osc.detune.value = sign * (recipe.detune ?? 4) * (0.85 + Math.random() * 0.3);
+        osc.detune.value = sign * (recipe.detune ?? 4) * (0.85 + random() * 0.3);
         og.gain.value = perOsc;
         osc.connect(og);
         og.connect(lp);
@@ -962,7 +966,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       const triggerStrike = () => {
         if (!alive) return;
         const now = ctx.currentTime;
-        const base = recipe.baseHz * (0.996 + Math.random() * 0.008);
+        const base = recipe.baseHz * (0.996 + random() * 0.008);
         recipe.partials.forEach((ratio, idx) => {
           const osc = ctx.createOscillator();
           const env = ctx.createGain();
@@ -990,7 +994,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
         beat.start(now); beat.stop(now + recipe.decaySec + 0.05);
 
         const [minS, maxS] = recipe.intervalSec;
-        schedule(triggerStrike, (minS + Math.random() * (maxS - minS)) * 1000);
+        schedule(triggerStrike, (minS + random() * (maxS - minS)) * 1000);
       };
       schedule(triggerStrike, 80);
     } else if (recipe.mode === "sustain") {
@@ -1025,7 +1029,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
       const spawnNote = () => {
         if (!alive) return;
         const now = ctx.currentTime;
-        const hz = recipe.notes[Math.floor(Math.random() * recipe.notes.length)];
+        const hz = recipe.notes[Math.floor(random() * recipe.notes.length)];
         const osc = ctx.createOscillator();
         const env = ctx.createGain();
         osc.type = "sine";
@@ -1035,7 +1039,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
         env.gain.exponentialRampToValueAtTime(0.0001, now + 8.5);
         osc.connect(env); env.connect(voiceGain);
         osc.start(now); osc.stop(now + 8.6);
-        schedule(spawnNote, 2400 + Math.random() * 2600);
+        schedule(spawnNote, 2400 + random() * 2600);
       };
       schedule(spawnNote, 60);
       schedule(spawnNote, 1800);
@@ -1162,7 +1166,7 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
         clearTimeout(id);
         clearInterval(id);
       }
-      timers.length = 0;
+      timers.clear();
       for (const s of stops) {
         try { s.stop(); } catch { /* already stopped */ }
         try { s.disconnect(); } catch { /* ignore */ }
@@ -1182,6 +1186,9 @@ function buildVoiceGraph(ctx, buffers, recipe, destination) {
 
 export class StillpointWebAudioEngine {
   #ctxFactory;
+  #random;
+  #generation = 0;
+  #fading = new Map();
   #ctx = null;
   #buffers = null;
   #masterBus = null;
@@ -1199,6 +1206,7 @@ export class StillpointWebAudioEngine {
   #nextId = 1;
 
   constructor(options = {}) {
+    this.#random = options.random ?? Math.random;
     this.#ctxFactory = options.createAudioContext || (() => {
       const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!Ctor) throw new Error("WebAudio API is not available in this browser.");
@@ -1222,7 +1230,7 @@ export class StillpointWebAudioEngine {
     if (this.#ctx) return this.#ctx;
     const ctx = this.#ctxFactory();
     this.#ctx = ctx;
-    this.#buffers = createNoiseBuffers(ctx);
+    this.#buffers = createNoiseBuffers(ctx, this.#random);
 
     this.#masterBus = ctx.createGain();
     this.#masterBus.gain.value = 1;
@@ -1321,9 +1329,20 @@ export class StillpointWebAudioEngine {
       throw new Error(`Maximum ${MAX_LAYERS} layers — remove one first`);
     }
 
+    const generation = this.#generation;
     const ctx = this.#ensureContext();
     if (ctx.state === "suspended" && typeof ctx.resume === "function") {
       await ctx.resume();
+      // Other requests may have completed or the mixer may have stopped.
+      // Admit the voice synchronously after the final await.
+      if (ctx !== this.#ctx || generation !== this.#generation) {
+        throw new Error("Layer request cancelled by stop");
+      }
+      const existing = this.#layers.get(soundId);
+      if (existing) return existing.playbackId;
+      if (this.#layers.size >= MAX_LAYERS) {
+        throw new Error(`Maximum ${MAX_LAYERS} layers — remove one first`);
+      }
     }
     if (this.#paused) {
       this.#paused = false;
@@ -1356,7 +1375,7 @@ export class StillpointWebAudioEngine {
     }
 
     const recipe = SOUND_RECIPES[soundId] || { kind: "noise", noise: "pink", hp: 40, lp: 6000, gain: 0.45 };
-    const voice = buildVoiceGraph(ctx, this.#buffers, recipe, toneFilter);
+    const voice = buildVoiceGraph(ctx, this.#buffers, recipe, toneFilter, this.#random);
 
     const entry = {
       soundId,
@@ -1412,7 +1431,10 @@ export class StillpointWebAudioEngine {
     if (this.#ctx && fadeMs > 0 && typeof entry.gainNode.gain.setTargetAtTime === "function") {
       const now = this.#ctx.currentTime;
       entry.gainNode.gain.setTargetAtTime(0.0001, now, (fadeMs / 1000) / 3);
-      setTimeout(cleanupNow, fadeMs + 40);
+      const id = setTimeout(() => {
+        if (this.#fading.delete(id)) cleanupNow();
+      }, fadeMs + 40);
+      this.#fading.set(id, cleanupNow);
     } else {
       cleanupNow();
     }
@@ -1525,10 +1547,12 @@ export class StillpointWebAudioEngine {
       masterWarmth: options.masterWarmth ?? this.#masterWarmth,
     });
     this.stopAll(180);
+    const generation = this.#generation;
     this.#paused = false;
     if (options.masterVolume !== undefined) this.#masterVolume = norm.masterVolume;
     if (options.masterWarmth !== undefined) this.#masterWarmth = norm.masterWarmth;
     for (const l of norm.layers) {
+      if (generation !== this.#generation) return;
       await this.addLayer(l.soundId, { volume: l.volume, pan: l.pan, tone: l.tone, fadeSec: 0.55 });
     }
     this.#applyMasterGain(0.18);
@@ -1543,6 +1567,7 @@ export class StillpointWebAudioEngine {
   }
 
   stopAll(fadeMs = 240) {
+    this.#generation++;
     const ids = [...this.#layers.keys()];
     for (const id of ids) {
       this.removeLayer(id, fadeMs);
@@ -1589,6 +1614,11 @@ export class StillpointWebAudioEngine {
 
   dispose() {
     this.stopAll(0);
+    for (const [id, cleanup] of this.#fading) {
+      clearTimeout(id);
+      cleanup();
+    }
+    this.#fading.clear();
     if (this.#ctx && typeof this.#ctx.close === "function") {
       try { this.#ctx.close(); } catch { /* ignore */ }
     }

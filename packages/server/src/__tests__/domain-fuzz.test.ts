@@ -1,6 +1,5 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,7 +14,7 @@ import {
   soundAssetRef,
 } from "../presets.ts";
 import * as presetStore from "../preset-store.ts";
-import { createServer } from "../server.ts";
+import { createServer, listenLocal } from "../server.ts";
 
 const FUZZ_SEED = 20261207;
 
@@ -37,9 +36,9 @@ function startServer(
 ): Promise<{ url: string; close: () => Promise<void> }> {
   return new Promise((resolve, reject) => {
     const app = createServer(engine as never, state);
-    const http = createHttpServer(app);
-    http.listen(0, "127.0.0.1", () => {
-      const port = (http.address() as AddressInfo).port;
+    const http = listenLocal(app, 0, () => {
+      const { address, port } = http.address() as AddressInfo;
+      assert.equal(address, "127.0.0.1");
       resolve({
         url: `http://127.0.0.1:${port}`,
         close: () =>
@@ -51,6 +50,17 @@ function startServer(
     http.on("error", reject);
   });
 }
+
+it("serves the health endpoint on the production loopback listener", async () => {
+  const server = await startServer(makeMockEngine(), new RegulatorState());
+  try {
+    const response = await fetch(server.url + "/health");
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).ok, true);
+  } finally {
+    await server.close();
+  }
+});
 
 describe("Fuzz: RegulatorState invariants", () => {
   it("setMasterVolume always clamps any finite number into [0, 1]", () => {
