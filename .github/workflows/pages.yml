@@ -47,6 +47,18 @@ jobs:
         working-directory: site
         run: npm run build
 
+      - name: Test mixer focus in Chrome
+        run: |
+          harness="$RUNNER_TEMP/rack-focus"
+          mkdir -p "$harness/www"
+          ln -s "$GITHUB_WORKSPACE/site/dist" "$harness/www/stillpoint"
+          cp site/rack-focus.mjs "$harness/"
+          npm install --prefix "$harness" --no-save --ignore-scripts playwright-core@1.66.1
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$harness/www" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node "$harness/rack-focus.mjs"
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site/dist

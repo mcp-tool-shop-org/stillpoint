@@ -435,6 +435,9 @@ import {
     }
   }
 
+  type RackLayer = ReturnType<typeof engine.getSnapshot>['layers'][number];
+  const strips = new Map<string, { row: HTMLElement; update: (current: RackLayer) => void }>();
+
   function renderRackAndStatus() {
     const snap = engine.getSnapshot();
     const count = snap.layers.length;
@@ -480,11 +483,26 @@ import {
       b.setAttribute('aria-pressed', String(isActive));
     });
 
-    // Rebuild layer strips safely via DOM APIs (no unsafe innerHTML)
-    layerRack.textContent = '';
+    // Keep surviving DOM nodes, focus, and pointer capture across engine updates.
+    const active = new Set(snap.layers.map(layer => layer.soundId));
+    for (const [id, strip] of strips) {
+      if (active.has(id)) continue;
+      const focused = strip.row.contains(document.activeElement);
+      strip.row.remove();
+      strips.delete(id);
+      if (focused) {
+        const pill = soundPills.find(p => p.dataset.sound === id && !p.hidden && !p.disabled);
+        (pill ?? searchInput).focus();
+      }
+    }
     emptyRack.hidden = count > 0;
 
     for (const layer of snap.layers) {
+      const existing = strips.get(layer.soundId);
+      if (existing) {
+        existing.update(layer);
+        continue;
+      }
       const meta = SOUND_MAP.get(layer.soundId);
       const name = meta?.name ?? layer.soundId;
       const cat = meta?.category ?? 'Ambient';
@@ -512,6 +530,7 @@ import {
       const sliders = document.createElement('div');
       sliders.className = 'sp-layer-sliders';
 
+      const syncSliders: Array<(value: number) => void> = [];
       const makeSlider = (
         lbl: string,
         min: number,
@@ -548,6 +567,11 @@ import {
           const n = Number(inp.value);
           sVal.textContent = fmt(n);
           onInput(n);
+        });
+        syncSliders.push(value => {
+          const n = Math.round(value * 100);
+          if (inp.value !== String(n)) inp.value = String(n);
+          if (sVal.textContent !== fmt(n)) sVal.textContent = fmt(n);
         });
         wrap.append(metaRow, inp);
         return wrap;
@@ -611,6 +635,25 @@ import {
 
       actions.append(soloBtn, muteBtn, div, rmBtn);
       row.append(info, sliders, actions);
+      strips.set(layer.soundId, {
+        row,
+        update(current) {
+          row.classList.toggle('is-muted', current.muted);
+          row.classList.toggle('is-solo', current.solo);
+          dot.classList.toggle('is-muted', current.muted);
+          syncSliders[0](current.volume);
+          syncSliders[1](current.pan);
+          syncSliders[2](current.tone);
+          soloBtn.classList.toggle('is-solo', current.solo);
+          soloBtn.setAttribute('aria-pressed', String(current.solo));
+          soloBtn.title = current.solo ? 'Unsolo' : 'Solo';
+          soloBtn.setAttribute('aria-label', soloBtn.title + ' ' + name);
+          muteBtn.classList.toggle('is-muted', current.muted);
+          muteBtn.setAttribute('aria-pressed', String(current.muted));
+          muteBtn.title = current.muted ? 'Unmute' : 'Mute';
+          muteBtn.setAttribute('aria-label', muteBtn.title + ' ' + name);
+        },
+      });
       layerRack.append(row);
     }
 
