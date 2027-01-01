@@ -99,7 +99,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 2,
+      "qualifyingSourceCommits": 3,
       "rebaseline": null
     },
     {
@@ -136,8 +136,8 @@
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 4,
-        "lines": 24,
+        "commits": 5,
+        "lines": 36,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -282,7 +282,7 @@
       },
       {
         "commits": 13,
-        "lines": 401,
+        "lines": 437,
         "path": "atlas/README.md"
       },
       {
@@ -292,17 +292,17 @@
       },
       {
         "commits": 13,
-        "lines": 1549,
+        "lines": 1648,
         "path": "atlas/page.json"
       },
       {
         "commits": 13,
-        "lines": 3668,
+        "lines": 3725,
         "path": "atlas/statistics.json"
       },
       {
         "commits": 13,
-        "lines": 6597,
+        "lines": 7004,
         "path": "atlas/structure.json"
       },
       {
@@ -427,7 +427,12 @@
       },
       {
         "commits": 1,
-        "lines": 1380,
+        "lines": 36,
+        "path": "site/rack-focus.mjs"
+      },
+      {
+        "commits": 2,
+        "lines": 1427,
         "path": "site/src/components/StillpointStudio.astro"
       },
       {
@@ -491,9 +496,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-29T21:04:29.232Z",
+  "generatedAt": "2027-01-01T03:49:08.794Z",
   "generatedFrom": {
-    "commit": "04ec36d47fdede028a1fd0956d22c9de90887486"
+    "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -548,7 +553,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 35.25,
+    "appliedChangesetLimit": 35.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -557,16 +562,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-12-29T16:03:55-05:00",
-    "inScopeFiles": 141,
+    "headDate": "2026-12-31T22:47:54-05:00",
+    "inScopeFiles": 142,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 25,
+    "qualifyingCommits": 26,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-02T21:03:55.000Z",
+    "since": "2026-07-05T03:47:54.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

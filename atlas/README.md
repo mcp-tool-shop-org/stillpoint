@@ -1,19 +1,15 @@
 # stillpoint: how it works
 
-Mapped at 2026-12-29 from commit 04ec36d by Atlas 1.28.0.
+Mapped at 2027-01-01 from commit 6fbca72 by Atlas 1.28.0.
 
 ## What this is
 
-7 parts, mostly TypeScript (30 files), JavaScript (4), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; the busiest is Release, which reaches 3 parts. It deploys a site to GitHub Pages. People install the stillpoint desktop app.
+7 parts, mostly TypeScript (30 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; the busiest is Release, which reaches 3 parts. It deploys a site to GitHub Pages. People install the stillpoint desktop app.
 
-## What changed since 2026-12-29 (aa1fc5b)
+## What changed since 2026-12-29 (04ec36d)
 
-- Release (.github/workflows/release.yml) is a new door. It starts when a tag matching `v*` is pushed; or by hand. It runs apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/domain-fuzz.test.ts, packages/server/src/__tests__/soundscape-engine.test.ts and 4 more. It checks apps/desktop/src-tauri/src/main.rs.
-- CHANGELOG.md is now also read by .github/workflows/release.yml.
-- apps/desktop/package.json is now also read by .github/workflows/release.yml.
-- apps/desktop/src-tauri/tauri.conf.json is now read by .github/workflows/release.yml.
-- And 3 more new writers and readers of places.
-- 1 file added, across 1 part.
+- site/rack-focus.mjs is now read by .github/workflows/pages.yml.
+- 1 file added and 2 changed content, across 2 parts.
 
 ## What comes in
 
@@ -88,6 +84,7 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
+- 1 import could not be resolved: `site/rack-focus.mjs` imports `playwright-core`, which is not declared.
 - 2 writes and 15 reads go to a path their caller passes, not to this repository.
 - 4 test files under `packages/server/src/` are not run by Release and CI on Linux, where the shell expands `**` as one directory level.
 - ui calls server over HTTP at 14 routes, a link no import shows: the map draws it, and no door's reach follows it.
