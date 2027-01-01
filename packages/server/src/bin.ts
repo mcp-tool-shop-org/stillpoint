@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createServer } from "./server.js";
+import { createServer, listenLocal } from "./server.js";
 import { createEngineManager } from "./engine-manager.js";
 import { RegulatorState } from "./state.js";
 
@@ -16,8 +16,8 @@ const state = new RegulatorState();
 const { engine, sidecar, dispose } = await createEngineManager(state);
 const app = createServer(engine, state, sidecar ? 'sidecar' : 'null');
 
-const server = app.listen(PORT, () => {
-  log(`server listening on http://localhost:${PORT} [backend: ${sidecar ? 'sidecar' : 'null'}]`);
+const server = listenLocal(app, PORT, () => {
+  log(`server listening on http://127.0.0.1:${PORT} [backend: ${sidecar ? 'sidecar' : 'null'}]`);
 });
 
 server.on("error", (err: NodeJS.ErrnoException) => {
