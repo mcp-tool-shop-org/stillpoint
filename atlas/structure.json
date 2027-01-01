@@ -40,7 +40,7 @@
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "00e036d4070f0a1a94991389b3fd8fed0a4259f1049b39c7cb4076be2cc747aa",
+          "hash": "1a5db92211b15cbc3e001696d3aee12aa009172e85ff929511bc5d8eb0d2f0cb",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -1125,7 +1125,31 @@
           "path": "site/public/favicon.svg"
         },
         {
-          "hash": "8a0034e162366e74efc307136ad634328f052295a5a3a46646877a67631159ab",
+          "hash": "3a0f61e11681fe6fe15f9a1c82b626a8b715c76335d7ad99d061e1435c5512e7",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "chromium"
+                }
+              ],
+              "purl": "pkg:npm/playwright-core",
+              "specifier": "playwright-core",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": null,
+              "purl": "pkg:npm/playwright-core"
+            }
+          ],
+          "path": "site/rack-focus.mjs"
+        },
+        {
+          "hash": "5b937119214dd57c0f0e3fba67c9def18f8bad5d3ab165c442c0c66c10523fed",
           "importsFiles": [
             "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
@@ -1349,7 +1373,14 @@
       "origin": "authored",
       "role": "site",
       "testedBy": 0,
-      "unresolvedSites": 0
+      "unresolvedNamed": [
+        {
+          "path": "site/rack-focus.mjs",
+          "specifier": "playwright-core",
+          "why": "undeclared"
+        }
+      ],
+      "unresolvedSites": 1
     },
     {
       "dynamicReads": 0,
@@ -2210,6 +2241,20 @@
             "npm"
           ],
           "step": "Build site"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "cp",
+            "ln",
+            "mkdir",
+            "node",
+            "npm",
+            "python3",
+            "trap"
+          ],
+          "step": "Test mixer focus in Chrome"
         }
       ],
       "elsewhere": [],
@@ -2280,7 +2325,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "build",
+          "path": "site/rack-focus.mjs"
+        }
+      ],
       "name": "Deploy site to GitHub Pages",
       "permissions": [
         "contents:read",
@@ -2335,6 +2385,13 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "job": "build",
+          "runner": null,
+          "step": "Test mixer focus in Chrome"
+        }
+      ],
       "triggers": [
         {
           "event": "pull_request",
@@ -2869,8 +2926,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "04ec36d47fdede028a1fd0956d22c9de90887486",
-    "tracked": 136
+    "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f",
+    "tracked": 137
   },
   "landings": [
     {
@@ -3160,6 +3217,16 @@
         }
       ],
       "target": "packages/ui/tsconfig.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/pages.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "site/rack-focus.mjs",
       "writers": []
     },
     {
