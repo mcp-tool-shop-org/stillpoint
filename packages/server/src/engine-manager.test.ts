@@ -9,7 +9,7 @@ async function loadCreateEngineManager() {
   return createEngineManager;
 }
 
-describe("createEngineManager — NullBackend fallback", () => {
+describe("createEngineManager — unavailable engine fallback", () => {
   let origPath: string | undefined;
 
   afterEach(() => {
@@ -20,7 +20,7 @@ describe("createEngineManager — NullBackend fallback", () => {
     }
   });
 
-  it("uses NullBackend and sets runtime_missing error when SONIC_RUNTIME_PATH is unset", async () => {
+  it("uses unavailable engine and sets runtime_missing error when SONIC_RUNTIME_PATH is unset", async () => {
     origPath = process.env.SONIC_RUNTIME_PATH;
     delete process.env.SONIC_RUNTIME_PATH;
 
@@ -30,17 +30,22 @@ describe("createEngineManager — NullBackend fallback", () => {
 
     try {
       assert.ok(manager.engine, "engine should be set");
-      assert.strictEqual(manager.sidecar, null, "sidecar should be null on NullBackend path");
+      assert.strictEqual(manager.sidecar, null, "sidecar should be null on unavailable engine path");
       const err = state.current.error;
       assert.ok(err !== null, "error should be set");
       assert.strictEqual(err!.code, "runtime_missing");
       assert.ok(err!.message.length > 0);
+      assert.deepEqual(await manager.engine.get_devices(), []);
+      await assert.rejects(manager.engine.play(
+        { kind: "asset", asset_ref: "rain" },
+        { loop: true, initial_volume: 0.1 },
+      ), /Audio engine not found/);
     } finally {
       manager.dispose();
     }
   });
 
-  it("uses NullBackend when SONIC_RUNTIME_PATH points to non-existent file", async () => {
+  it("uses unavailable engine when SONIC_RUNTIME_PATH points to non-existent file", async () => {
     origPath = process.env.SONIC_RUNTIME_PATH;
     process.env.SONIC_RUNTIME_PATH = "/nonexistent/path/to/sonic-runtime-binary";
 

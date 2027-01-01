@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import type { SonicEngine } from "@sonic-core/engine";
+import type { MixerEngine } from "./engine-manager.js";
 import type { RegulatorState } from "./state.js";
 import { apiRouter } from "./routes/api.js";
 import { eventsRouter } from "./routes/events.js";
@@ -21,7 +21,7 @@ function getAllowedOrigins(): string[] {
 }
 
 export function createServer(
-  engine: SonicEngine,
+  engine: MixerEngine,
   state: RegulatorState,
   backendMode: 'sidecar' | 'null' = 'null',
 ) {
