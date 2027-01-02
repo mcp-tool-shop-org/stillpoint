@@ -126,7 +126,7 @@ describe("stillpoint accessible keyboard shortcuts (2f84c0f6)", () => {
       ),
       null,
     );
-    // Server mode maps Space to stop-all only when layers exist, and ignores M
+    // Server mode maps Space to stop-all only when layers exist, and supports master mute (M)
     assert.equal(
       resolveShortcutAction(
         { key: " " },
@@ -146,7 +146,7 @@ describe("stillpoint accessible keyboard shortcuts (2f84c0f6)", () => {
         { key: "m" },
         { shortcutMode: "single", audioMode: "server", layerCount: 1 },
       ),
-      null,
+      "toggle-master-mute",
     );
   });
 

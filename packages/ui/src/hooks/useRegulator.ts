@@ -20,6 +20,7 @@ import {
   mergeCatalogTaglines,
   shareMixLink,
 } from "../lib/regulator-helpers.js";
+import { formatLiveAnnouncement } from "../lib/slider-a11y.js";
 import {
   buildStaticCatalog,
   decodeMixHash,
@@ -58,6 +59,7 @@ export function useRegulator() {
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [breathMode, setBreathMode] = useState<string>("off");
   const [statusMessage, setStatusMessage] = useState<string>("");
+  const [serverMasterMuted, setServerMasterMuted] = useState<boolean>(false);
   const [timerEndTime, setTimerEndTime] = useState<number | null>(null);
   const [timerDisplay, setTimerDisplay] = useState<number | null>(null);
   const [browserError, setBrowserError] = useState<RegulatorError | null>(null);
@@ -68,10 +70,16 @@ export function useRegulator() {
   serverStateRef.current = serverState;
   const localPresetsRef = useRef<Preset[]>(localPresets);
   localPresetsRef.current = localPresets;
+  const serverPresetsRef = useRef<Preset[]>(serverPresets);
+  serverPresetsRef.current = serverPresets;
+  const catalogRef = useRef<SoundCatalog>(catalog);
+  catalogRef.current = catalog;
   const preFadeVolumeRef = useRef<number | null>(null);
+  const announceSeqRef = useRef<number>(0);
 
   const announce = useCallback((msg: string) => {
-    setStatusMessage(msg);
+    announceSeqRef.current += 1;
+    setStatusMessage(formatLiveAnnouncement(msg, announceSeqRef.current));
   }, []);
 
   const browserAdapterRef = useRef<RegulatorModeAdapter | null>(null);
@@ -102,6 +110,9 @@ export function useRegulator() {
       setActiveSceneId,
       setStopping,
       announce,
+      getCatalog: () => catalogRef.current,
+      getServerPresets: () => serverPresetsRef.current,
+      onMasterMutedChange: setServerMasterMuted,
     });
   }
 
@@ -118,6 +129,43 @@ export function useRegulator() {
       serverAdapterRef.current?.dispose();
     };
   }, []);
+
+  // Announce native Tauri minimize-to-tray feedback if running inside the desktop shell
+  useEffect(() => {
+    const tauriEvent = (
+      window as unknown as {
+        __TAURI__?: {
+          event?: {
+            listen?: (
+              event: string,
+              handler: (ev: { payload?: unknown }) => void,
+            ) => Promise<() => void>;
+          };
+        };
+      }
+    ).__TAURI__?.event;
+    if (!tauriEvent?.listen) return;
+    let unlisten: (() => void) | undefined;
+    let active = true;
+    void tauriEvent
+      .listen("stillpoint:hidden-to-tray", (ev) => {
+        if (!active) return;
+        const msg =
+          typeof ev.payload === "string" && ev.payload.trim()
+            ? ev.payload
+            : "Stillpoint minimized to the system tray. Open the Stillpoint tray icon to restore or quit.";
+        announce(msg);
+      })
+      .then((fn) => {
+        if (active) unlisten = fn;
+        else fn();
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, [announce]);
 
   // Hydrate mix from URL hash on initial load (waits for user gesture to resume AudioContext if needed)
   useEffect(() => {
@@ -287,6 +335,7 @@ export function useRegulator() {
     serverAvailable,
     state: activeState,
     browserSnap,
+    masterMuted: mode === "server" ? serverMasterMuted : browserSnap.masterMuted,
     catalog,
     devices,
     stopping,
@@ -295,6 +344,7 @@ export function useRegulator() {
     breathMode,
     setBreathMode,
     statusMessage,
+    announce,
     timerDisplay,
     addLayer,
     removeLayer,

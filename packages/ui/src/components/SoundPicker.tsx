@@ -12,6 +12,7 @@ export function SoundPicker({ catalog, activeSoundIds, maxReached, onToggle }: P
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState<string>("");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const tabs = ["All", ...catalog.categories];
   const q = query.trim().toLowerCase();
@@ -52,6 +53,8 @@ export function SoundPicker({ catalog, activeSoundIds, maxReached, onToggle }: P
         <label className="sp-search-wrap">
           <span className="sr-only">Search sounds</span>
           <input
+            id="sp-search-input"
+            ref={searchInputRef}
             type="search"
             className="sp-search-input"
             placeholder="Search rain, bowl, fan, ocean…"
@@ -99,7 +102,11 @@ export function SoundPicker({ catalog, activeSoundIds, maxReached, onToggle }: P
             <button
               type="button"
               className="sp-clear-search-btn"
-              onClick={() => { setQuery(""); setSelectedCategory("All"); }}
+              onClick={() => {
+                setQuery("");
+                setSelectedCategory("All");
+                searchInputRef.current?.focus();
+              }}
             >
               Clear search
             </button>
@@ -112,6 +119,7 @@ export function SoundPicker({ catalog, activeSoundIds, maxReached, onToggle }: P
               <button
                 key={s.id}
                 type="button"
+                data-sound-id={s.id}
                 className={`sp-sound-pill${active ? " sp-sound-pill--active" : ""}`}
                 aria-pressed={active}
                 disabled={disabled}

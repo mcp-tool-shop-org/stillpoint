@@ -194,10 +194,10 @@ export function SpectrumHorizon({
             type="button"
             className={`sp-pacer-btn${visualsPaused ? " sp-pacer-btn--active" : ""}`}
             aria-pressed={visualsPaused}
-            aria-label={visualsPaused ? "Resume spectrum visuals" : "Pause spectrum visuals"}
+            title={visualsPaused ? "Visuals paused — activate to resume" : "Pause visuals"}
             onClick={handleToggleVisuals}
           >
-            {visualsPaused ? "Resume Visuals" : "Pause Visuals"}
+            Pause Visuals
           </button>
           <span className="sp-pacer-heading">Breathing Pacer:</span>
           {BREATHING_PATTERNS.map((pat) => {

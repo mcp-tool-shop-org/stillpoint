@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRegulator } from "./hooks/useRegulator.js";
 import { SpectrumHorizon } from "./components/SpectrumHorizon.js";
 import { SoundPicker } from "./components/SoundPicker.js";
@@ -12,6 +12,7 @@ import {
   writeShortcutMode,
   type ShortcutMode,
 } from "./lib/shortcuts.js";
+import { formatPercentValueText } from "./lib/slider-a11y.js";
 import "./app.css";
 
 const TIMER_OPTIONS: { label: string; seconds: number }[] = [
@@ -34,6 +35,7 @@ export function App() {
     serverAvailable,
     state,
     browserSnap,
+    masterMuted,
     catalog,
     devices,
     stopping,
@@ -42,6 +44,7 @@ export function App() {
     breathMode,
     setBreathMode,
     statusMessage,
+    announce,
     timerDisplay,
     addLayer,
     removeLayer,
@@ -70,6 +73,18 @@ export function App() {
   const [mixName, setMixName] = useState("");
   const [shareCopied, setShareCopied] = useState(false);
   const [shortcutMode, setShortcutMode] = useState<ShortcutMode>(() => readShortcutMode());
+
+  const mainRef = useRef<HTMLElement | null>(null);
+  const timerCancelRef = useRef<HTMLButtonElement | null>(null);
+  const firstTimerBtnRef = useRef<HTMLButtonElement | null>(null);
+  const mixNameInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingFocusRef = useRef<
+    | { kind: "layer-remove"; targetPlaybackId: string | null; fallbackSoundId: string }
+    | { kind: "timer-cancel" }
+    | { kind: "timer-options" }
+    | { kind: "preset-delete"; targetPresetId: string | null }
+    | null
+  >(null);
 
   const handleShortcutModeChange = (next: ShortcutMode) => {
     setShortcutMode(next);
@@ -131,7 +146,7 @@ export function App() {
       return { statusLabel: `Paused · ${layerCount} layer${layerCount === 1 ? "" : "s"}`, statusTone: "ready" };
     }
     const allMuted = state.layers.every((l) => isMuted(l.playbackId) || l.volume === 0);
-    if ((mode === "browser" && browserSnap.masterMuted) || state.masterVolume === 0 || allMuted) {
+    if (masterMuted || state.masterVolume === 0 || allMuted) {
       return { statusLabel: "Muted · 0% Output", statusTone: "muted" };
     }
     if (mode === "browser" && browserSnap.soloSoundId) {
@@ -140,7 +155,95 @@ export function App() {
     }
     const engineLabel = mode === "server" ? "SonicRuntime" : "Live WebAudio";
     return { statusLabel: `${engineLabel} · ${layerCount} layer${layerCount === 1 ? "" : "s"}`, statusTone: "live" };
-  }, [layerCount, mode, browserSnap, state.layers, state.masterVolume, isMuted, soundMap]);
+  }, [layerCount, mode, browserSnap, masterMuted, state.layers, state.masterVolume, isMuted, soundMap]);
+
+  const handleRemoveLayer = (playbackId: string) => {
+    const idx = state.layers.findIndex((l) => l.playbackId === playbackId);
+    const removed = idx >= 0 ? state.layers[idx] : undefined;
+    if (removed) {
+      const remaining = state.layers.filter((l) => l.playbackId !== playbackId);
+      const neighbor = remaining[Math.min(idx, remaining.length - 1)] ?? null;
+      pendingFocusRef.current = {
+        kind: "layer-remove",
+        targetPlaybackId: neighbor ? neighbor.playbackId : null,
+        fallbackSoundId: removed.soundId,
+      };
+    }
+    void removeLayer(playbackId);
+  };
+
+  const handleSetTimer = (seconds: number) => {
+    pendingFocusRef.current = { kind: "timer-cancel" };
+    void setTimer(seconds);
+  };
+
+  const handleCancelTimer = () => {
+    pendingFocusRef.current = { kind: "timer-options" };
+    void cancelTimer();
+  };
+
+  const handleDeletePreset = (id: string) => {
+    const idx = presets.findIndex((p) => p.id === id);
+    const remaining = presets.filter((p) => p.id !== id);
+    const neighbor = remaining[Math.min(Math.max(idx, 0), remaining.length - 1)] ?? null;
+    pendingFocusRef.current = {
+      kind: "preset-delete",
+      targetPresetId: neighbor ? neighbor.id : null,
+    };
+    void deletePreset(id);
+  };
+
+  const timerActive = timerDisplay !== null;
+
+  useLayoutEffect(() => {
+    const pending = pendingFocusRef.current;
+    if (!pending) return;
+
+    if (pending.kind === "layer-remove") {
+      if (pending.targetPlaybackId) {
+        const nextBtn = document.querySelector<HTMLButtonElement>(
+          `[data-layer-remove="${CSS.escape(pending.targetPlaybackId)}"]`,
+        );
+        if (nextBtn) {
+          pendingFocusRef.current = null;
+          nextBtn.focus();
+          return;
+        }
+      }
+      if (state.layers.length === 0) {
+        pendingFocusRef.current = null;
+        const pill = document.querySelector<HTMLButtonElement>(
+          `[data-sound-id="${CSS.escape(pending.fallbackSoundId)}"]`,
+        );
+        if (pill && !pill.disabled) {
+          pill.focus();
+        } else {
+          document.getElementById("sp-search-input")?.focus();
+        }
+      }
+    } else if (pending.kind === "timer-cancel" && timerActive) {
+      pendingFocusRef.current = null;
+      timerCancelRef.current?.focus();
+    } else if (pending.kind === "timer-options" && !timerActive) {
+      pendingFocusRef.current = null;
+      firstTimerBtnRef.current?.focus();
+    } else if (pending.kind === "preset-delete") {
+      if (pending.targetPresetId) {
+        const nextDel = document.querySelector<HTMLButtonElement>(
+          `[data-preset-delete="${CSS.escape(pending.targetPresetId)}"]`,
+        );
+        if (nextDel) {
+          pendingFocusRef.current = null;
+          nextDel.focus();
+          return;
+        }
+      }
+      if (presets.length === 0) {
+        pendingFocusRef.current = null;
+        mixNameInputRef.current?.focus();
+      }
+    }
+  }, [state.layers, timerActive, presets]);
 
   const handleToggleSound = (soundId: string) => {
     const existing = state.layers.find((l) => l.soundId === soundId);
@@ -208,9 +311,12 @@ export function App() {
         </div>
       </header>
 
-      <ErrorBanner error={state.error} />
+      <ErrorBanner
+        error={state.error}
+        onDismissFocus={() => mainRef.current?.focus()}
+      />
 
-      <main className="sp-main">
+      <main id="sp-main" ref={mainRef} className="sp-main" tabIndex={-1}>
         <div className="sp-studio">
           <SpectrumHorizon
             isPlaying={isPlaying}
@@ -254,24 +360,22 @@ export function App() {
           <section className="sp-console" aria-label="Master Controls">
             <div className="sp-console-left">
               {mode === "browser" && (
-                <>
-                  <button
-                    type="button"
-                    className="sp-btn-primary"
-                    onClick={() => void togglePause()}
-                  >
-                    {isPlaying ? "Pause" : "Play"}
-                  </button>
-                  <button
-                    type="button"
-                    className={`sp-btn-secondary${browserSnap.masterMuted ? " sp-btn-secondary--muted" : ""}`}
-                    aria-pressed={browserSnap.masterMuted}
-                    onClick={toggleMasterMute}
-                  >
-                    {browserSnap.masterMuted ? "Unmute" : "Mute"}
-                  </button>
-                </>
+                <button
+                  type="button"
+                  className="sp-btn-primary"
+                  onClick={() => void togglePause()}
+                >
+                  {isPlaying ? "Pause" : "Play"}
+                </button>
               )}
+              <button
+                type="button"
+                className={`sp-btn-secondary${masterMuted ? " sp-btn-secondary--muted" : ""}`}
+                aria-pressed={masterMuted}
+                onClick={toggleMasterMute}
+              >
+                Mute
+              </button>
               <button
                 type="button"
                 className="sp-btn-secondary"
@@ -294,6 +398,10 @@ export function App() {
                   value={Math.round((state.masterVolume ?? 0.8) * 100)}
                   onChange={(e) => setMasterVolume(Number(e.target.value) / 100)}
                   aria-label="Master volume"
+                  aria-valuetext={formatPercentValueText(
+                    Math.round((state.masterVolume ?? 0.8) * 100),
+                    { muted: masterMuted },
+                  )}
                 />
               </label>
 
@@ -311,6 +419,10 @@ export function App() {
                     value={Math.round(browserSnap.masterWarmth * 100)}
                     onChange={(e) => setMasterWarmth(Number(e.target.value) / 100)}
                     aria-label="Master warmth filter"
+                    aria-valuetext={formatPercentValueText(
+                      Math.round(browserSnap.masterWarmth * 100),
+                      { suffix: "warmth" },
+                    )}
                   />
                 </label>
               )}
@@ -325,21 +437,23 @@ export function App() {
                       {formatCountdown(timerDisplay)}
                     </span>
                     <button
+                      ref={timerCancelRef}
                       type="button"
                       className="sp-chip-btn"
-                      onClick={() => void cancelTimer()}
+                      onClick={handleCancelTimer}
                     >
                       Cancel
                     </button>
                   </>
                 ) : (
-                  TIMER_OPTIONS.map((opt) => (
+                  TIMER_OPTIONS.map((opt, idx) => (
                     <button
                       key={opt.seconds}
+                      ref={idx === 0 ? firstTimerBtnRef : undefined}
                       type="button"
                       className="sp-chip-btn"
                       aria-pressed={false}
-                      onClick={() => void setTimer(opt.seconds)}
+                      onClick={() => handleSetTimer(opt.seconds)}
                     >
                       {opt.label}
                     </button>
@@ -349,6 +463,7 @@ export function App() {
 
               <div className="sp-save-group">
                 <input
+                  ref={mixNameInputRef}
                   type="text"
                   className="sp-save-input"
                   placeholder="Mix name…"
@@ -398,7 +513,8 @@ export function App() {
                     <button
                       type="button"
                       className="preset-chip-delete"
-                      onClick={() => void deletePreset(p.id)}
+                      data-preset-delete={p.id}
+                      onClick={() => handleDeletePreset(p.id)}
                       aria-label={`Delete saved mix ${p.name}`}
                     >
                       ×
@@ -437,10 +553,11 @@ export function App() {
                     showSpatialControls={mode === "browser"}
                     onVolumeChange={setLayerVolume}
                     onPanChange={setLayerPan}
+                    onPanReset={(soundName) => announce(`Centered pan for ${soundName}`)}
                     onToneChange={setLayerTone}
                     onMute={toggleMute}
                     onSolo={toggleSolo}
-                    onRemove={removeLayer}
+                    onRemove={handleRemoveLayer}
                   />
                 ))}
               </div>
@@ -449,14 +566,14 @@ export function App() {
             <div className="sp-shortcuts-bar">
               <p className="sp-shortcuts-hint">
                 {shortcutMode === "off" ? (
-                  <>Keyboard shortcuts disabled · Use console buttons or re-enable · Double-click Pan to center</>
+                  <>Keyboard shortcuts disabled · Use console buttons or re-enable · Double-click or press 0 / Enter on Pan to center</>
                 ) : shortcutMode === "modifier" ? (
                   <>
-                    Shortcuts: <kbd>Alt+Shift+Space</kbd> play / pause · <kbd>Alt+Shift+M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click Pan to center
+                    Shortcuts: <kbd>Alt+Shift+Space</kbd> play / pause · <kbd>Alt+Shift+M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click or press <kbd>0</kbd> / <kbd>Enter</kbd> on Pan to center
                   </>
                 ) : (
                   <>
-                    Shortcuts: <kbd>Space</kbd> play / pause · <kbd>M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click Pan to center
+                    Shortcuts: <kbd>Space</kbd> play / pause · <kbd>M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click or press <kbd>0</kbd> / <kbd>Enter</kbd> on Pan to center
                   </>
                 )}
               </p>
