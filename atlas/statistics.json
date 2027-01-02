@@ -83,7 +83,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "server",
-      "qualifyingSourceCommits": 2,
+      "qualifyingSourceCommits": 5,
       "rebaseline": null
     },
     {
@@ -118,7 +118,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "ui",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 3,
       "rebaseline": null
     }
   ],
@@ -131,13 +131,13 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 14,
-        "lines": 296,
+        "commits": 16,
+        "lines": 322,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 5,
-        "lines": 36,
+        "commits": 6,
+        "lines": 37,
         "path": ".github/workflows/pages.yml"
       },
       {
@@ -281,8 +281,8 @@
         "path": "apps/desktop/src-tauri/tauri.conf.json"
       },
       {
-        "commits": 13,
-        "lines": 437,
+        "commits": 14,
+        "lines": 452,
         "path": "atlas/README.md"
       },
       {
@@ -291,18 +291,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 13,
-        "lines": 1648,
+        "commits": 14,
+        "lines": 1709,
         "path": "atlas/page.json"
       },
       {
-        "commits": 13,
-        "lines": 3725,
+        "commits": 14,
+        "lines": 3760,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 13,
-        "lines": 7004,
+        "commits": 14,
+        "lines": 7083,
         "path": "atlas/structure.json"
       },
       {
@@ -311,29 +311,44 @@
         "path": "codecov.yml"
       },
       {
-        "commits": 6,
-        "lines": 2251,
+        "commits": 7,
+        "lines": 2286,
         "path": "package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 5,
+        "commits": 3,
+        "lines": 7,
         "path": "package.json"
       },
       {
-        "commits": 3,
-        "lines": 11,
+        "commits": 4,
+        "lines": 26,
         "path": "packages/server/package.json"
       },
       {
-        "commits": 1,
-        "lines": 573,
+        "commits": 2,
+        "lines": 593,
         "path": "packages/server/src/__tests__/domain-fuzz.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 258,
+        "commits": 2,
+        "lines": 302,
         "path": "packages/server/src/__tests__/soundscape-engine.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 6,
+        "path": "packages/server/src/bin.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 13,
+        "path": "packages/server/src/engine-manager.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 134,
+        "path": "packages/server/src/engine-manager.ts"
       },
       {
         "commits": 1,
@@ -342,8 +357,18 @@
       },
       {
         "commits": 1,
+        "lines": 5,
+        "path": "packages/server/src/routes/api.ts"
+      },
+      {
+        "commits": 1,
         "lines": 20,
         "path": "packages/server/src/routes/events.test.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 9,
+        "path": "packages/server/src/server.ts"
       },
       {
         "commits": 1,
@@ -351,8 +376,8 @@
         "path": "packages/ui/index.html"
       },
       {
-        "commits": 2,
-        "lines": 16,
+        "commits": 3,
+        "lines": 17,
         "path": "packages/ui/package.json"
       },
       {
@@ -361,13 +386,13 @@
         "path": "packages/ui/public/favicon.svg"
       },
       {
-        "commits": 1,
-        "lines": 466,
+        "commits": 2,
+        "lines": 568,
         "path": "packages/ui/src/App.tsx"
       },
       {
-        "commits": 1,
-        "lines": 1144,
+        "commits": 2,
+        "lines": 1173,
         "path": "packages/ui/src/app.css"
       },
       {
@@ -397,13 +422,23 @@
       },
       {
         "commits": 1,
-        "lines": 122,
+        "lines": 154,
+        "path": "packages/ui/src/lib/shortcuts.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 124,
         "path": "packages/ui/src/lib/stillpoint-audio-core.d.mts"
       },
       {
-        "commits": 1,
-        "lines": 1604,
+        "commits": 2,
+        "lines": 1744,
         "path": "packages/ui/src/lib/stillpoint-audio-core.mjs"
+      },
+      {
+        "commits": 1,
+        "lines": 189,
+        "path": "packages/ui/tests/shortcuts.test.ts"
       },
       {
         "commits": 2,
@@ -494,11 +529,11 @@
   },
   "confidence": {
     "level": "low",
-    "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
+    "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-01T03:49:08.794Z",
+  "generatedAt": "2027-01-02T06:21:19.439Z",
   "generatedFrom": {
-    "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f"
+    "commit": "212d31d3b3dda136556132ed204d45f565574d54"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -512,48 +547,48 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 9,
-      "shared": 9,
+      "either": 10,
+      "shared": 10,
       "strength": 1
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 35.5,
+    "appliedChangesetLimit": 37.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -561,17 +596,17 @@
     "fallenShared": 3,
     "floor": "fallen",
     "floorHeld": false,
-    "floorTrigger": "both",
-    "headDate": "2026-12-31T22:47:54-05:00",
-    "inScopeFiles": 142,
+    "floorTrigger": "revision-depth",
+    "headDate": "2027-01-01T19:45:32-05:00",
+    "inScopeFiles": 150,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 26,
+    "qualifyingCommits": 31,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-05T03:47:54.000Z",
+    "since": "2026-07-06T00:45:32.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

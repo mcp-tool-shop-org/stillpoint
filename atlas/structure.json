@@ -36,11 +36,11 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "2984b2f63bee5c4ff86872698a9e6a8ca3382a5ec72eef180f0400e8c610b401",
+          "hash": "14aa3d81272ae6ed1a646998aa67647ee9d9d397e86f7bf2ae3eca328051802b",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "1a5db92211b15cbc3e001696d3aee12aa009172e85ff929511bc5d8eb0d2f0cb",
+          "hash": "79e2406105b73a8d5ac829554be42fe466d7a27ca249195e68226dd8b51374b5",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -157,7 +157,7 @@
           "path": "apps/desktop/msix/gen-assets.mjs"
         },
         {
-          "hash": "612ae00f6a3cfbead806879f88741d9c5d88645a82a0473514e42c99812da146",
+          "hash": "7c22af4096f03b0762066177eb93350bf87f4dc7e1f6c92fac7b6cfdfd91a99a",
           "path": "apps/desktop/package.json"
         },
         {
@@ -165,7 +165,7 @@
           "path": "apps/desktop/src-tauri/Cargo.lock"
         },
         {
-          "hash": "350589609ce2cbabb21d1d91d2d123b94210f200fff4c831189cfb05e48cda9b",
+          "hash": "42e367f6d0fa8461afb6b2de7a1090f4ee5f08d63fcf76b9bf075b07d34e453a",
           "path": "apps/desktop/src-tauri/Cargo.toml"
         },
         {
@@ -259,6 +259,10 @@
           "path": ".gitignore"
         },
         {
+          "hash": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+          "path": ".nvmrc"
+        },
+        {
           "hash": "f5e801ceba8e345ff794e22f4b9e74ef8f6d34fe6d3d3dc7e8ab193ef4d00808",
           "path": "CHANGELOG.md"
         },
@@ -319,12 +323,16 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "a82d6fb926e40998a895ec0e597bd0e2192a352ef57acddbb73e97eab454c51a",
+          "hash": "3aaab57684c3ea55d4750f72418e3449a02dae20a61ee7b991c11e27bbe34c6c",
           "path": "package-lock.json"
         },
         {
-          "hash": "9aa4d32a67f39b0ee6019b717c61b55ff19c39124c80e1fb4e3351342a2f59c1",
+          "hash": "a789c929e8d082f524e079f7323cadcc31fa46bade6930880b1a797a1a0dc4bb",
           "path": "package.json"
+        },
+        {
+          "hash": "4d7d5425fe623392e565a964fc135c563c316ce125058199eb40b2953ba6ecbb",
+          "path": "rust-toolchain.toml"
         },
         {
           "hash": "10003d9cccadc800b08f5d79b90116cd54a351408ad96fb34e386868604b0965",
@@ -388,17 +396,15 @@
           "path": "packages/server/README.zh.md"
         },
         {
-          "hash": "e7c0b7d7a88e64afe404aa088682f70e4ed3707b88d97b92e800035200ba890e",
+          "hash": "9616e1cea990a2b88821a800e296f46955acca01174410aa255601ba79b31a51",
           "path": "packages/server/package.json"
         },
         {
-          "entry": "startServer",
-          "entryRule": 1,
-          "hash": "8bd1b0de46b1b00d25b628959ff2c804c51454b785dc70ea4536549090e0aae7",
+          "hash": "ae9473564a97f0f62be712a496ff4600c2d18fb88860a9f8f8e0ebb86f581ef0",
           "importNames": [
             {
               "form": "import",
-              "line": 8,
+              "line": 7,
               "names": [
                 {
                   "name": "default"
@@ -408,6 +414,12 @@
               "specifier": "fast-check",
               "typeOnly": false
             }
+          ],
+          "importOrder": [
+            "packages/server/src/state.ts",
+            "packages/server/src/presets.ts",
+            "packages/server/src/preset-store.ts",
+            "packages/server/src/server.ts"
           ],
           "importsFiles": [
             "packages/server/src/preset-store.ts",
@@ -422,55 +434,19 @@
             }
           ],
           "path": "packages/server/src/__tests__/domain-fuzz.test.ts",
-          "sequences": [
-            {
-              "calls": [
-                {
-                  "inner": [
-                    {
-                      "line": 46,
-                      "name": "apiRouter",
-                      "target": {
-                        "file": "packages/server/src/routes/api.ts"
-                      }
-                    },
-                    {
-                      "line": 47,
-                      "name": "eventsRouter",
-                      "target": {
-                        "file": "packages/server/src/routes/events.ts"
-                      }
-                    }
-                  ],
-                  "line": 39,
-                  "name": "createServer",
-                  "target": {
-                    "file": "packages/server/src/server.ts"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": true,
-              "isDefaultExport": false,
-              "name": "startServer"
-            }
-          ],
           "testFramework": "node --test"
         },
         {
-          "entry": "makeMockAudioContext",
-          "entryRule": 1,
-          "hash": "9afcb1dc18fc5a7961bb6db40973605cd02abc74bad0dc48904c88fccc0f1b3a",
+          "hash": "ad6bd5785e31be12c84ae0b42c136d03dfb75d94583551f8016ae619fa5a0db3",
           "importsFiles": [
             "packages/server/src/presets.ts",
             "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
           "path": "packages/server/src/__tests__/soundscape-engine.test.ts",
-          "sequences": [],
           "testFramework": "node --test"
         },
         {
-          "hash": "b9010219027a9736d658f06dadbfe215720f943934bede4d0e7945e846940603",
+          "hash": "2ae4ee948a2033463f232acd47cbd1a020c28ef536b58f6a487611f9e4c739d3",
           "importOrder": [
             "packages/server/src/server.ts",
             "packages/server/src/engine-manager.ts",
@@ -484,7 +460,7 @@
           "path": "packages/server/src/bin.ts"
         },
         {
-          "hash": "9c1b12e0ca30a5b1851382e62d8d69eecb8775497f01ae6f6f6fd9c70e80a44e",
+          "hash": "1e208ae6de3375c6ee7760e82c96e7b0018088e0bffbd9e4cc56d42fa635b8e6",
           "importOrder": [
             "packages/server/src/state.ts",
             "packages/server/src/engine-manager.ts"
@@ -502,43 +478,34 @@
           ],
           "failurePaths": [
             {
+              "in": "reject",
+              "kind": "throw",
+              "line": 58
+            },
+            {
+              "in": "createEngineManager",
+              "kind": "throw",
+              "line": 93
+            },
+            {
               "in": "createEngineManager",
               "kind": "catch",
-              "line": 73
+              "line": 129
             }
           ],
-          "hash": "e812e24375d8c1dd28bd1285f6886b9adb22cff77610db5f83148898c2a708ec",
+          "hash": "2cf63cebae779b0d9b61e618a858d960012825a0e988c7c30e45e04ae697d27b",
           "importNames": [
             {
-              "form": "import",
-              "line": 2,
+              "form": "dynamic",
+              "line": 90,
               "names": [
                 {
-                  "name": "SonicEngine"
-                },
-                {
-                  "name": "SidecarBackend"
-                },
-                {
-                  "name": "NullBackend"
+                  "name": "*"
                 }
               ],
               "purl": "pkg:npm/%40sonic-core/engine",
               "specifier": "@sonic-core/engine",
               "typeOnly": false
-            },
-            {
-              "form": "import",
-              "line": 3,
-              "names": [
-                {
-                  "name": "AudioBackend",
-                  "type": true
-                }
-              ],
-              "purl": "pkg:npm/%40sonic-core/engine",
-              "specifier": "@sonic-core/engine",
-              "typeOnly": true
             }
           ],
           "importsFiles": [
@@ -643,47 +610,16 @@
           "path": "packages/server/src/presets.ts"
         },
         {
-          "entry": "startServer",
-          "entryRule": 1,
           "hash": "9ccd38ba5971f200a889a2e4d1abb55ce04fbc513142c5a314e5e34a51961fdd",
+          "importOrder": [
+            "packages/server/src/state.ts",
+            "packages/server/src/server.ts"
+          ],
           "importsFiles": [
             "packages/server/src/server.ts",
             "packages/server/src/state.ts"
           ],
           "path": "packages/server/src/routes/api.test.ts",
-          "sequences": [
-            {
-              "calls": [
-                {
-                  "inner": [
-                    {
-                      "line": 46,
-                      "name": "apiRouter",
-                      "target": {
-                        "file": "packages/server/src/routes/api.ts"
-                      }
-                    },
-                    {
-                      "line": 47,
-                      "name": "eventsRouter",
-                      "target": {
-                        "file": "packages/server/src/routes/events.ts"
-                      }
-                    }
-                  ],
-                  "line": 29,
-                  "name": "createServer",
-                  "target": {
-                    "file": "packages/server/src/server.ts"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": true,
-              "isDefaultExport": false,
-              "name": "startServer"
-            }
-          ],
           "testFramework": "node --test"
         },
         {
@@ -694,60 +630,60 @@
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 64
+              "line": 63
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 105
+              "line": 104
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 195
+              "line": 194
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 239
+              "line": 238
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 246
+              "line": 245
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 255
+              "line": 254
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 300
+              "line": 299
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 397
+              "line": 396
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 414
+              "line": 413
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 448
+              "line": 447
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 468
+              "line": 467
             }
           ],
-          "hash": "7e3ed7f44438fe49d3893f0789fa933d8b0df79df26f02f3fa910921d715c303",
+          "hash": "f199d048bf42557886ddf3f8b33eb84d78b33af1f011fe655a407f2bd721619b",
           "importNames": [
             {
               "form": "import",
@@ -768,53 +704,21 @@
               "purl": "pkg:npm/express",
               "specifier": "express",
               "typeOnly": false
-            },
-            {
-              "form": "import",
-              "line": 2,
-              "names": [
-                {
-                  "name": "SonicEngine",
-                  "type": true
-                }
-              ],
-              "purl": "pkg:npm/%40sonic-core/engine",
-              "specifier": "@sonic-core/engine",
-              "typeOnly": true
-            },
-            {
-              "form": "import",
-              "line": 3,
-              "names": [
-                {
-                  "name": "Source",
-                  "type": true
-                }
-              ],
-              "purl": "pkg:npm/%40sonic-core/types",
-              "specifier": "@sonic-core/types",
-              "typeOnly": true
             }
           ],
           "importOrder": [
+            "packages/server/src/engine-manager.ts",
             "packages/server/src/state.ts",
             "packages/server/src/presets.ts",
             "packages/server/src/preset-store.ts"
           ],
           "importsFiles": [
+            "packages/server/src/engine-manager.ts",
             "packages/server/src/preset-store.ts",
             "packages/server/src/presets.ts",
             "packages/server/src/state.ts"
           ],
           "packages": [
-            {
-              "manifest": "packages/server/package.json",
-              "purl": "pkg:npm/%40sonic-core/engine"
-            },
-            {
-              "manifest": "packages/server/package.json",
-              "purl": "pkg:npm/%40sonic-core/types"
-            },
             {
               "manifest": "packages/server/package.json",
               "purl": "pkg:npm/express"
@@ -823,47 +727,16 @@
           "path": "packages/server/src/routes/api.ts"
         },
         {
-          "entry": "startServer",
-          "entryRule": 1,
           "hash": "a2f8eddc0791dba7877a4fb2af53be6de4b593496f47079142dec4d57572e035",
+          "importOrder": [
+            "packages/server/src/state.ts",
+            "packages/server/src/server.ts"
+          ],
           "importsFiles": [
             "packages/server/src/server.ts",
             "packages/server/src/state.ts"
           ],
           "path": "packages/server/src/routes/events.test.ts",
-          "sequences": [
-            {
-              "calls": [
-                {
-                  "inner": [
-                    {
-                      "line": 46,
-                      "name": "apiRouter",
-                      "target": {
-                        "file": "packages/server/src/routes/api.ts"
-                      }
-                    },
-                    {
-                      "line": 47,
-                      "name": "eventsRouter",
-                      "target": {
-                        "file": "packages/server/src/routes/events.ts"
-                      }
-                    }
-                  ],
-                  "line": 24,
-                  "name": "createServer",
-                  "target": {
-                    "file": "packages/server/src/server.ts"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": true,
-              "isDefaultExport": false,
-              "name": "startServer"
-            }
-          ],
           "testFramework": "node --test"
         },
         {
@@ -912,12 +785,11 @@
           "path": "packages/server/src/routes/events.ts"
         },
         {
-          "entry": "createServer",
-          "entryRule": 4,
           "exports": [
-            "createServer"
+            "createServer",
+            "listenLocal"
           ],
-          "hash": "e5f591117c2f1970fd22c1c049aa9bcaa09501ddeee2129232e1147faea02a14",
+          "hash": "99515c455cf76cc26061123c9637623b9fb9406299bf7f9bfb879bfb3129cb70",
           "importNames": [
             {
               "form": "import",
@@ -942,31 +814,21 @@
               "purl": "pkg:npm/cors",
               "specifier": "cors",
               "typeOnly": false
-            },
-            {
-              "form": "import",
-              "line": 3,
-              "names": [
-                {
-                  "name": "SonicEngine",
-                  "type": true
-                }
-              ],
-              "purl": "pkg:npm/%40sonic-core/engine",
-              "specifier": "@sonic-core/engine",
-              "typeOnly": true
             }
           ],
+          "importOrder": [
+            "packages/server/src/engine-manager.ts",
+            "packages/server/src/state.ts",
+            "packages/server/src/routes/api.ts",
+            "packages/server/src/routes/events.ts"
+          ],
           "importsFiles": [
+            "packages/server/src/engine-manager.ts",
             "packages/server/src/routes/api.ts",
             "packages/server/src/routes/events.ts",
             "packages/server/src/state.ts"
           ],
           "packages": [
-            {
-              "manifest": "packages/server/package.json",
-              "purl": "pkg:npm/%40sonic-core/engine"
-            },
             {
               "manifest": "packages/server/package.json",
               "purl": "pkg:npm/cors"
@@ -976,31 +838,7 @@
               "purl": "pkg:npm/express"
             }
           ],
-          "path": "packages/server/src/server.ts",
-          "sequences": [
-            {
-              "calls": [
-                {
-                  "line": 46,
-                  "name": "apiRouter",
-                  "target": {
-                    "file": "packages/server/src/routes/api.ts"
-                  }
-                },
-                {
-                  "line": 47,
-                  "name": "eventsRouter",
-                  "target": {
-                    "file": "packages/server/src/routes/events.ts"
-                  }
-                }
-              ],
-              "exported": true,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "createServer"
-            }
-          ]
+          "path": "packages/server/src/server.ts"
         },
         {
           "hash": "1577f7d1757365ded491ee7ce77cfe8732375eeecf591753b65cbdbf930bc19a",
@@ -1431,7 +1269,7 @@
           "path": "packages/ui/index.html"
         },
         {
-          "hash": "5aac6e64c18ee933734edf51810f2d3a83ac8b61f00cf82ed46ea11a0de45adc",
+          "hash": "da2b8a5649611e7aaed785f7e1bd1b6b1e3113c0d5abce8a9e58d44494623a61",
           "path": "packages/ui/package.json"
         },
         {
@@ -1442,7 +1280,7 @@
           "exports": [
             "App"
           ],
-          "hash": "8f79293cd54288893242fdcebea03ca8739acb628f69fc9d964ea29727882d9b",
+          "hash": "28e79c7a5ddfdb6155ab036fae390e5446464a5cdc3de944dadc8155b3d9718d",
           "importNames": [
             {
               "form": "import",
@@ -1471,6 +1309,7 @@
             "packages/ui/src/components/DeviceSelect.tsx",
             "packages/ui/src/components/ErrorBanner.tsx",
             "packages/ui/src/lib/stillpoint-audio-core.mjs",
+            "packages/ui/src/lib/shortcuts.ts",
             "packages/ui/src/app.css"
           ],
           "importsFiles": [
@@ -1481,6 +1320,7 @@
             "packages/ui/src/components/SoundPicker.tsx",
             "packages/ui/src/components/SpectrumHorizon.tsx",
             "packages/ui/src/hooks/useRegulator.ts",
+            "packages/ui/src/lib/shortcuts.ts",
             "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
           "packages": [
@@ -1492,7 +1332,7 @@
           "path": "packages/ui/src/App.tsx"
         },
         {
-          "hash": "4338da4a5ae2925a419710490cbe35c3afc5e34732616243326ba5ccfa15e2f2",
+          "hash": "c8c8193d1437af53fb4b87f8a140c7abbe413cd730ab009a9734010fbdc2bd8b",
           "path": "packages/ui/src/app.css"
         },
         {
@@ -1509,7 +1349,7 @@
           "exports": [
             "ErrorBanner"
           ],
-          "hash": "b388370ad91ee541e5f1807b49d85bb764181692a179969d2d260133bf06d89a",
+          "hash": "d87786f191c6a3838f7a866c07f32243dcfda9ba9d091a715bc92bf14455e064",
           "importNames": [
             {
               "form": "import",
@@ -1624,82 +1464,12 @@
           ],
           "failurePaths": [
             {
-              "in": "loadLocalPresets",
-              "kind": "catch",
-              "line": 39
-            },
-            {
-              "in": "saveLocalPresets",
-              "kind": "catch",
-              "line": 47
-            },
-            {
               "in": "es.onmessage",
               "kind": "catch",
-              "line": 136
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 225
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 232
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 245
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 333
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 368
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 377
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 432
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 449
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 467
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 481
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 498
-            },
-            {
-              "in": "useRegulator",
-              "kind": "catch",
-              "line": 523
+              "line": 159
             }
           ],
-          "hash": "ab3357dec25c3f66eed77ec96d5d1f723e06f39ac23f9d63c445377315225507",
+          "hash": "05e50f402a65b038532f6a8e0221c7cb982f25788cfc96d353bc43debceab52e",
           "importNames": [
             {
               "form": "import",
@@ -1725,6 +1495,9 @@
           ],
           "importsFiles": [
             "packages/ui/src/lib/api.ts",
+            "packages/ui/src/lib/regulator-adapters.ts",
+            "packages/ui/src/lib/regulator-errors.ts",
+            "packages/ui/src/lib/regulator-helpers.ts",
             "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
           "packages": [
@@ -1740,29 +1513,190 @@
             {
               "in": "request",
               "kind": "throw",
-              "line": 58
+              "line": 69
             },
             {
               "in": "get",
               "kind": "throw",
-              "line": 65
+              "line": 77
             },
             {
               "in": "getSounds",
               "kind": "throw",
-              "line": 72
+              "line": 85
             },
             {
               "in": "getDevices",
               "kind": "throw",
-              "line": 77
+              "line": 90
             }
           ],
-          "hash": "d84ac810eee64c8c70f6c522c0a275e6df70f7a5a3617751141e4f8c9884ac6e",
+          "hash": "d62c07bb3f0fea156efd910464fd426eb2bfe0a212938481a01bc8ce1fcc8542",
           "path": "packages/ui/src/lib/api.ts"
         },
         {
-          "hash": "a83a9f98352bbb89bd382984c4026bb6067bb2bca5f9078d1b60b4185537ce90",
+          "exports": [
+            "createBrowserAudioAdapter",
+            "createServerAudioAdapter",
+            "handleSseDisconnect"
+          ],
+          "failurePaths": [
+            {
+              "in": "addLayer",
+              "kind": "catch",
+              "line": 105
+            },
+            {
+              "in": "togglePause",
+              "kind": "catch",
+              "line": 160
+            },
+            {
+              "in": "loadScene",
+              "kind": "catch",
+              "line": 173
+            },
+            {
+              "in": "loadPreset",
+              "kind": "catch",
+              "line": 224
+            },
+            {
+              "in": "addLayer",
+              "kind": "catch",
+              "line": 292
+            },
+            {
+              "in": "removeLayer",
+              "kind": "catch",
+              "line": 302
+            },
+            {
+              "in": "stopAll",
+              "kind": "catch",
+              "line": 373
+            },
+            {
+              "in": "stopAll",
+              "kind": "catch",
+              "line": 377
+            },
+            {
+              "in": "loadScene",
+              "kind": "catch",
+              "line": 399
+            },
+            {
+              "in": "setDevice",
+              "kind": "catch",
+              "line": 408
+            },
+            {
+              "in": "savePreset",
+              "kind": "catch",
+              "line": 453
+            },
+            {
+              "in": "loadPreset",
+              "kind": "catch",
+              "line": 463
+            },
+            {
+              "in": "deletePreset",
+              "kind": "catch",
+              "line": 472
+            },
+            {
+              "in": "setTimer",
+              "kind": "catch",
+              "line": 480
+            },
+            {
+              "in": "cancelTimer",
+              "kind": "catch",
+              "line": 488
+            }
+          ],
+          "hash": "8381e1270246a3e46d611aa3718a7a20d1e9200760584faef74145482551f0fc",
+          "importsFiles": [
+            "packages/ui/src/lib/api.ts",
+            "packages/ui/src/lib/regulator-errors.ts",
+            "packages/ui/src/lib/regulator-helpers.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "path": "packages/ui/src/lib/regulator-adapters.ts"
+        },
+        {
+          "exports": [
+            "createRegulatorError",
+            "extractErrorMessage"
+          ],
+          "hash": "8bb6a725b79a08b38c18fd9cc49f7a2d5cf234925b148c89fc399c7eb21dbb3f",
+          "path": "packages/ui/src/lib/regulator-errors.ts"
+        },
+        {
+          "exports": [
+            "computeTimerTick",
+            "loadLocalPresets",
+            "mergeCatalogTaglines",
+            "removeLocalPreset",
+            "saveLocalPresets",
+            "shareMixLink",
+            "upsertLocalPreset"
+          ],
+          "failurePaths": [
+            {
+              "in": "defaultStorage",
+              "kind": "catch",
+              "line": 16
+            },
+            {
+              "in": "loadLocalPresets",
+              "kind": "catch",
+              "line": 28
+            },
+            {
+              "in": "saveLocalPresets",
+              "kind": "catch",
+              "line": 40
+            },
+            {
+              "in": "shareMixLink",
+              "kind": "catch",
+              "line": 149
+            }
+          ],
+          "hash": "ea970e85c693fcba2a3c0b614ab7df0945c9e04eea1700126ae382f98d44faa7",
+          "importsFiles": [
+            "packages/ui/src/lib/api.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "path": "packages/ui/src/lib/regulator-helpers.ts"
+        },
+        {
+          "exports": [
+            "isEditableOrInteractiveTarget",
+            "readShortcutMode",
+            "resolveShortcutAction",
+            "writeShortcutMode"
+          ],
+          "failurePaths": [
+            {
+              "in": "readShortcutMode",
+              "kind": "catch",
+              "line": 69
+            },
+            {
+              "in": "writeShortcutMode",
+              "kind": "catch",
+              "line": 88
+            }
+          ],
+          "hash": "7e6767fee110c8ee236144b43dcde6267531bf9a8a2e1ae7659e867693cb5a8f",
+          "path": "packages/ui/src/lib/shortcuts.ts"
+        },
+        {
+          "hash": "a726a128a77ca4cb6bb6f1f471cedc88885d31b7ca9543a6aa6fe48b2e09dc85",
           "path": "packages/ui/src/lib/stillpoint-audio-core.d.mts"
         },
         {
@@ -1783,17 +1717,12 @@
             {
               "in": "buildVoiceGraph",
               "kind": "catch",
-              "line": 701
+              "line": 705
             },
             {
               "in": "stop",
               "kind": "catch",
-              "line": 1167
-            },
-            {
-              "in": "stop",
-              "kind": "catch",
-              "line": 1168
+              "line": 1171
             },
             {
               "in": "stop",
@@ -1803,55 +1732,70 @@
             {
               "in": "stop",
               "kind": "catch",
-              "line": 1174
+              "line": 1176
+            },
+            {
+              "in": "stop",
+              "kind": "catch",
+              "line": 1178
             },
             {
               "in": "constructor",
               "kind": "throw",
-              "line": 1204
+              "line": 1212
             },
             {
               "in": "#notify",
               "kind": "catch",
-              "line": 1217
+              "line": 1225
             },
             {
               "in": "addLayer",
               "kind": "throw",
-              "line": 1315
+              "line": 1323
             },
             {
               "in": "addLayer",
               "kind": "throw",
-              "line": 1321
+              "line": 1329
+            },
+            {
+              "in": "addLayer",
+              "kind": "throw",
+              "line": 1339
+            },
+            {
+              "in": "addLayer",
+              "kind": "throw",
+              "line": 1344
             },
             {
               "in": "cleanupNow",
               "kind": "catch",
-              "line": 1407
+              "line": 1426
             },
             {
               "in": "cleanupNow",
               "kind": "catch",
-              "line": 1408
+              "line": 1427
             },
             {
               "in": "cleanupNow",
               "kind": "catch",
-              "line": 1409
+              "line": 1428
             },
             {
               "in": "loadScene",
               "kind": "throw",
-              "line": 1540
+              "line": 1564
             },
             {
               "in": "dispose",
               "kind": "catch",
-              "line": 1593
+              "line": 1623
             }
           ],
-          "hash": "8fc9cdf36964e6dcdda7384d2e38d277b0ea7da19b2e98fa798275aa4c88a077",
+          "hash": "b6dfce0dbf94baa51c395457a08a6eb058d859ad3ed06594d17c94e8c6e3f75d",
           "path": "packages/ui/src/lib/stillpoint-audio-core.mjs"
         },
         {
@@ -1902,6 +1846,33 @@
             }
           ],
           "path": "packages/ui/src/main.tsx"
+        },
+        {
+          "hash": "2e309b9841f200020c2e6a87e477b93479eecacc74d710816009b673a2194f82",
+          "importOrder": [
+            "packages/ui/src/lib/api.ts",
+            "packages/ui/src/lib/regulator-errors.ts",
+            "packages/ui/src/lib/regulator-helpers.ts",
+            "packages/ui/src/lib/regulator-adapters.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "importsFiles": [
+            "packages/ui/src/lib/api.ts",
+            "packages/ui/src/lib/regulator-adapters.ts",
+            "packages/ui/src/lib/regulator-errors.ts",
+            "packages/ui/src/lib/regulator-helpers.ts",
+            "packages/ui/src/lib/stillpoint-audio-core.mjs"
+          ],
+          "path": "packages/ui/tests/regulator.test.ts",
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "8de06e02ddec060cfdb29d08aa32be4d3dbf7547d3b811f8fbcc07c5cd73279d",
+          "importsFiles": [
+            "packages/ui/src/lib/shortcuts.ts"
+          ],
+          "path": "packages/ui/tests/shortcuts.test.ts",
+          "testFramework": "node --test"
         },
         {
           "hash": "b8b2327280fe4d80e062c9819fe8c249ef2268e8098806754063a48bcc95784b",
@@ -1956,19 +1927,19 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 6,
+          "reads": 8,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 6,
+      "outsideReads": 8,
       "role": "code",
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 1,
+      "testedBy": 3,
       "unresolvedSites": 0
     }
   ],
@@ -1976,6 +1947,33 @@
     {
       "checksCount": 0,
       "commands": [
+        {
+          "dir": "",
+          "job": "desktop",
+          "programs": [
+            "Out-Null",
+            "cargo",
+            "rustc"
+          ],
+          "step": "Verify Rust toolchain and Cargo.lock"
+        },
+        {
+          "dir": "",
+          "job": "desktop",
+          "programs": [
+            "npm"
+          ],
+          "step": "4"
+        },
+        {
+          "dir": "",
+          "job": "desktop",
+          "programs": [
+            "./apps/desktop/msix/build-msix.ps1",
+            "throw"
+          ],
+          "step": "Compile the UI and Tauri executable and pack an unsigned MSIX"
+        },
         {
           "dir": "",
           "job": "build",
@@ -2004,7 +2002,7 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "npx"
+            "npm"
           ],
           "step": "5"
         },
@@ -2012,9 +2010,17 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "npm"
+            "npx"
           ],
           "step": "6"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "npm"
+          ],
+          "step": "7"
         },
         {
           "dir": "",
@@ -2030,12 +2036,41 @@
           "programs": [
             "npm"
           ],
-          "step": "10"
+          "step": "11"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/ci.yml",
       "jobs": [
+        {
+          "basis": "declared",
+          "name": "desktop",
+          "runsOn": [
+            {
+              "labels": [
+                "windows-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "os": "win32"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "fileSays": "22",
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "versionFile": ".nvmrc"
+            }
+          ]
+        },
         {
           "basis": "declared",
           "name": "build",
@@ -2053,6 +2088,7 @@
           ],
           "setup": [
             {
+              "fileSays": "22",
               "ranges": [
                 {
                   "from": "22",
@@ -2061,7 +2097,7 @@
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "versionFile": ".nvmrc"
             }
           ]
         },
@@ -2082,8 +2118,18 @@
           ]
         }
       ],
-      "landings": [],
+      "landings": [
+        "apps/desktop/src-tauri/gen/schemas"
+      ],
       "mentions": [
+        {
+          "job": "desktop",
+          "path": "apps/desktop/src-tauri/Cargo.toml"
+        },
+        {
+          "job": "build",
+          "path": "packages/server/tsconfig.json"
+        },
         {
           "job": "build",
           "path": "packages/ui/tsconfig.json"
@@ -2097,36 +2143,85 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "desktop",
+          "depth": 0,
+          "files": 2
+        },
+        {
           "boundary": "server",
           "depth": 0,
-          "files": 10
+          "files": 17
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 13
+          "files": 19
         }
       ],
       "readers": [],
       "runs": [
         {
+          "job": "desktop",
+          "path": "apps/desktop/msix/build-msix.ps1",
+          "runKind": "executes"
+        },
+        {
+          "job": "desktop",
+          "matched": true,
+          "path": "apps/desktop/src-tauri/build.rs",
+          "runKind": "executes",
+          "via": "cargo metadata"
+        },
+        {
+          "built": true,
+          "directory": true,
           "job": "build",
-          "path": "packages/server/src/__tests__/domain-fuzz.test.ts",
+          "matched": true,
+          "path": "packages/server/src/",
+          "runKind": "executes",
+          "via": "tsc packages/server/tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "build",
+          "matched": true,
+          "path": "packages/server/src/__tests__/",
           "runKind": "executes"
         },
         {
           "job": "build",
-          "path": "packages/server/src/__tests__/soundscape-engine.test.ts",
+          "matched": true,
+          "path": "packages/server/src/engine-manager.test.ts",
           "runKind": "executes"
         },
         {
           "job": "build",
+          "matched": true,
+          "path": "packages/server/src/presets.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
           "path": "packages/server/src/routes/api.test.ts",
           "runKind": "executes"
         },
         {
           "job": "build",
+          "matched": true,
           "path": "packages/server/src/routes/events.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "packages/server/src/state.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "packages/server/src/version-alignment.test.ts",
           "runKind": "executes"
         },
         {
@@ -2138,6 +2233,13 @@
           "via": "tsc packages/ui/tsconfig.json"
         },
         {
+          "directory": true,
+          "job": "build",
+          "matched": true,
+          "path": "packages/ui/tests/",
+          "runKind": "executes"
+        },
+        {
           "job": "build",
           "matched": true,
           "path": "packages/ui/vite.config.ts",
@@ -2145,7 +2247,7 @@
           "via": "vite build"
         }
       ],
-      "runsCount": 6,
+      "runsCount": 13,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -2157,28 +2259,32 @@
         "publishesTo": [],
         "releases": false
       },
-      "shellMissed": [
-        {
-          "base": "packages/server/src/",
-          "files": 4,
-          "platform": "linux",
-          "tests": true,
-          "twoStars": true
-        }
-      ],
       "stages": [],
       "tests": [
         {
           "coverage": true,
           "dir": "packages/server",
-          "files": 4,
+          "files": 8,
           "job": "build",
           "junit": true,
           "runner": "node --test",
-          "step": "6",
+          "step": "7",
           "through": [
             "npm test",
             "npm test (packages/server)"
+          ]
+        },
+        {
+          "coverage": true,
+          "dir": "packages/ui",
+          "files": 2,
+          "job": "build",
+          "junit": true,
+          "runner": "node --test",
+          "step": "7",
+          "through": [
+            "npm test",
+            "npm test (packages/ui)"
           ]
         }
       ],
@@ -2193,12 +2299,14 @@
           "event": "push",
           "paths": [
             ".github/workflows/ci.yml",
+            ".nvmrc",
             "apps/**",
             "atlas/**",
             "codecov.yml",
             "package-lock.json",
             "package.json",
             "packages/**",
+            "rust-toolchain.toml",
             "site/**"
           ]
         },
@@ -2207,6 +2315,7 @@
         }
       ],
       "uses": [
+        "Swatinem/rust-cache",
         "actions/checkout",
         "actions/download-artifact",
         "actions/setup-node",
@@ -2292,6 +2401,7 @@
           ],
           "setup": [
             {
+              "fileSays": "22",
               "ranges": [
                 {
                   "from": "22",
@@ -2300,7 +2410,7 @@
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "versionFile": ".nvmrc"
             }
           ]
         },
@@ -2640,6 +2750,10 @@
         },
         {
           "job": "verify",
+          "path": "packages/server/tsconfig.json"
+        },
+        {
+          "job": "verify",
           "path": "packages/ui/package.json"
         }
       ],
@@ -2660,12 +2774,12 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 10
+          "files": 17
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 13
+          "files": 19
         }
       ],
       "readers": [],
@@ -2685,23 +2799,55 @@
           "via": "tauri build"
         },
         {
+          "built": true,
+          "directory": true,
           "job": "verify",
-          "path": "packages/server/src/__tests__/domain-fuzz.test.ts",
+          "matched": true,
+          "path": "packages/server/src/",
+          "runKind": "executes",
+          "via": "tsc packages/server/tsconfig.json"
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "packages/server/src/__tests__/",
           "runKind": "executes"
         },
         {
           "job": "verify",
-          "path": "packages/server/src/__tests__/soundscape-engine.test.ts",
+          "matched": true,
+          "path": "packages/server/src/engine-manager.test.ts",
           "runKind": "executes"
         },
         {
           "job": "verify",
+          "matched": true,
+          "path": "packages/server/src/presets.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "packages/server/src/routes/api.test.ts",
           "runKind": "executes"
         },
         {
           "job": "verify",
+          "matched": true,
           "path": "packages/server/src/routes/events.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "packages/server/src/state.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "packages/server/src/version-alignment.test.ts",
           "runKind": "executes"
         },
         {
@@ -2719,6 +2865,13 @@
           "path": "packages/ui/src/",
           "runKind": "executes",
           "via": "vite build"
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "packages/ui/tests/",
+          "runKind": "executes"
         },
         {
           "job": "build-windows",
@@ -2735,7 +2888,7 @@
           "via": "vite build"
         }
       ],
-      "runsCount": 8,
+      "runsCount": 13,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -2747,20 +2900,11 @@
         "publishesTo": [],
         "releases": true
       },
-      "shellMissed": [
-        {
-          "base": "packages/server/src/",
-          "files": 4,
-          "platform": "linux",
-          "tests": true,
-          "twoStars": true
-        }
-      ],
       "stages": [],
       "tests": [
         {
           "dir": "packages/server",
-          "files": 4,
+          "files": 8,
           "job": "verify",
           "runner": "node --test",
           "step": "Test and build workspaces",
@@ -2768,6 +2912,18 @@
             "npm run verify",
             "npm test",
             "npm test (packages/server)"
+          ]
+        },
+        {
+          "dir": "packages/ui",
+          "files": 2,
+          "job": "verify",
+          "runner": "node --test",
+          "step": "Test and build workspaces",
+          "through": [
+            "npm run verify",
+            "npm test",
+            "npm test (packages/ui)"
           ]
         }
       ],
@@ -2926,8 +3082,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f",
-    "tracked": 137
+    "commit": "212d31d3b3dda136556132ed204d45f565574d54",
+    "tracked": 145
   },
   "landings": [
     {
@@ -3067,6 +3223,16 @@
       "writers": []
     },
     {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "apps/desktop/src-tauri/Cargo.toml",
+      "writers": []
+    },
+    {
       "readers": [],
       "target": "apps/desktop/src-tauri/gen/schemas",
       "writers": [
@@ -3175,6 +3341,20 @@
         }
       ],
       "target": "packages/server/package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "packages/server/tsconfig.json",
       "writers": []
     },
     {
@@ -3316,28 +3496,6 @@
     },
     {
       "field": "dependencies",
-      "kind": "workspace",
-      "kindFrom": "the lockfile links it from the tree",
-      "manifest": "packages/server/package.json",
-      "name": "@sonic-core/engine",
-      "purl": "pkg:npm/%40sonic-core/engine",
-      "range": "^1.0.0",
-      "unknown": "package-lock.json links @sonic-core/engine from ../sonic-core/packages/engine",
-      "version": null
-    },
-    {
-      "field": "dependencies",
-      "kind": "workspace",
-      "kindFrom": "the lockfile links it from the tree",
-      "manifest": "packages/server/package.json",
-      "name": "@sonic-core/types",
-      "purl": "pkg:npm/%40sonic-core/types",
-      "range": "^1.0.0",
-      "unknown": "package-lock.json links @sonic-core/types from ../sonic-core/packages/types",
-      "version": null
-    },
-    {
-      "field": "dependencies",
       "kind": "registry",
       "manifest": "packages/server/package.json",
       "name": "cors",
@@ -3415,6 +3573,16 @@
       "range": "^7.0.2",
       "version": "7.0.2",
       "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "peerDependencies",
+      "kind": "registry",
+      "manifest": "packages/server/package.json",
+      "name": "@sonic-core/engine",
+      "purl": "pkg:npm/%40sonic-core/engine",
+      "range": "^1.0.0",
+      "unknown": "package-lock.json holds no @sonic-core/engine for packages/server",
+      "version": null
     },
     {
       "field": "dependencies",
@@ -3541,13 +3709,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 8,
-  "testsNotRun": [
-    "packages/server/src/engine-manager.test.ts",
-    "packages/server/src/presets.test.ts",
-    "packages/server/src/state.test.ts",
-    "packages/server/src/version-alignment.test.ts"
-  ],
+  "testFiles": 10,
   "unassigned": [],
   "workspaces": [
     "apps/desktop",

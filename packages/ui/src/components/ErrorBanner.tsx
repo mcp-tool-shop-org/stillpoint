@@ -5,14 +5,14 @@ interface Props {
 }
 
 export function ErrorBanner({ error }: Props) {
-  const [dismissed, setDismissed] = useState<string | null>(null);
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const errorKey = error ? `${error.code}:${error.message}` : null;
 
   useEffect(() => {
-    if (error && error.code !== dismissed) setDismissed(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error?.code]);
+    setDismissedKey(null);
+  }, [errorKey]);
 
-  if (!error || error.code === dismissed) return null;
+  if (!error || errorKey === dismissedKey) return null;
 
   return (
     <div className="error-banner" role="alert">
@@ -30,7 +30,7 @@ export function ErrorBanner({ error }: Props) {
         )}
         <button
           className="error-dismiss"
-          onClick={() => setDismissed(error.code)}
+          onClick={() => setDismissedKey(errorKey)}
           aria-label="Dismiss error"
         >
           ×

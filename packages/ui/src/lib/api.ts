@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE || "/api";
+const API_BASE = import.meta.env?.VITE_API_BASE || "/api";
 
 export interface Layer {
   soundId: string;
@@ -47,6 +47,18 @@ export interface DeviceInfo {
   is_default: boolean;
 }
 
+async function readErrorMessage(res: Response): Promise<string> {
+  const err: unknown = await res.json().catch(() => ({ error: res.statusText }));
+  const msg =
+    err && typeof err === "object"
+      ? (err as { error?: unknown }).error
+      : undefined;
+  if (typeof msg === "string" && msg.trim().length > 0) {
+    return msg.trim();
+  }
+  return res.statusText || `HTTP ${res.status}`;
+}
+
 async function request(method: string, path: string, body?: object): Promise<unknown> {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
@@ -54,15 +66,16 @@ async function request(method: string, path: string, body?: object): Promise<unk
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error((err as { error?: string }).error || `HTTP ${res.status}`);
+    throw new Error(await readErrorMessage(res));
   }
   return res.json();
 }
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`);
-  if (!res.ok) throw new Error(res.statusText || `HTTP ${res.status}`);
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res));
+  }
   return res.json() as Promise<T>;
 }
 
@@ -95,3 +108,5 @@ export const api = {
     request("POST", "/timer", { minutes: Math.max(1, Math.min(480, Math.round(seconds / 60))) }) as Promise<{ endTime: number }>,
   cancelTimer: () => request("DELETE", "/timer"),
 };
+
+export type RegulatorApi = typeof api;

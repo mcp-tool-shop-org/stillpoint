@@ -1,29 +1,34 @@
 # stillpoint: how it works
 
-Mapped at 2027-01-01 from commit 6fbca72 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 212d31d by Atlas 1.28.0.
 
 ## What this is
 
-7 parts, mostly TypeScript (30 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; the busiest is Release, which reaches 3 parts. It deploys a site to GitHub Pages. People install the stillpoint desktop app.
+7 parts, mostly TypeScript (36 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It deploys a site to GitHub Pages. People install the stillpoint desktop app.
 
-## What changed since 2026-12-29 (04ec36d)
+## What changed since 2027-01-01 (6fbca72)
 
-- site/rack-focus.mjs is now read by .github/workflows/pages.yml.
-- 1 file added and 2 changed content, across 2 parts.
+- CI's push trigger now also names `.nvmrc` and `rust-toolchain.toml`.
+- CI now also runs apps/desktop/msix/build-msix.ps1, apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/ and 5 more.
+- CI now also builds packages/server/src/.
+- And 4 more changes to doors.
+- apps/desktop/src-tauri/Cargo.toml is now read by .github/workflows/ci.yml.
+- packages/server/tsconfig.json is now read by .github/workflows/ci.yml and .github/workflows/release.yml.
+- 8 files added and 22 changed content, across 5 parts.
 
 ## What comes in
 
-1. **Release.** When a tag matching `v*` is pushed; or by hand. Runs packages/server/src/__tests__/domain-fuzz.test.ts, packages/server/src/__tests__/soundscape-engine.test.ts, packages/server/src/routes/api.test.ts and 14 more; checks apps/desktop/src-tauri/src/main.rs.
-2. **CI.** On a pull request; on a push to main touching 8 paths; or by hand. Runs packages/server/src/__tests__/domain-fuzz.test.ts, packages/server/src/__tests__/soundscape-engine.test.ts, packages/server/src/routes/api.test.ts and 13 more.
+1. **CI.** On a pull request; on a push to main touching 10 paths; or by hand. Runs apps/desktop/msix/build-msix.ps1, apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/ and 24 more; builds packages/server/src/.
+2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/, packages/server/src/engine-manager.test.ts and 23 more; builds packages/server/src/; checks apps/desktop/src-tauri/src/main.rs.
 3. **Deploy site to GitHub Pages.** On a pull request touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`23 7 * * 1`), Monday at 07:23 UTC; or by hand. Runs no file this map can see.
 5. **stillpoint** (the desktop app people install). Runs apps/desktop/src-tauri/src/main.rs.
 
-## What happens through Release
+## What happens through CI
 
-1. The workflow runs apps/desktop/src-tauri/build.rs in desktop, 4 files in server, and packages/ui/src/ and packages/ui/vite.config.ts in ui; it checks apps/desktop/src-tauri/src/main.rs in desktop.
+1. The workflow runs apps/desktop/msix/build-msix.ps1 and apps/desktop/src-tauri/build.rs in desktop, 8 files in server, and packages/ui/src/, packages/ui/tests/ and packages/ui/vite.config.ts in ui; it builds packages/server/src/ in server.
 2. It writes to apps/desktop/src-tauri/gen/schemas/.
-3. It creates a GitHub release.
+3. It uploads coverage to Codecov.
 
 ## Who reads the results
 
@@ -31,7 +36,7 @@ Mapped at 2027-01-01 from commit 6fbca72 by Atlas 1.28.0.
 
 ## The other doors
 
-**CI** runs packages/server/src/__tests__/domain-fuzz.test.ts, packages/server/src/__tests__/soundscape-engine.test.ts, packages/server/src/routes/api.test.ts and 13 more, and uploads coverage to Codecov.
+**Release** runs apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/, packages/server/src/engine-manager.test.ts and 23 more, builds packages/server/src/, checks apps/desktop/src-tauri/src/main.rs, writes to apps/desktop/src-tauri/gen/schemas/, and creates a GitHub release.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, reaches ui, and deploys the site on a push.
 
@@ -43,20 +48,18 @@ Mapped at 2027-01-01 from commit 6fbca72 by Atlas 1.28.0.
 
 - **ui** is imported by 1 part (the site), and by 1 more only from tests; it sits on the path of 3 doors.
 - **server** is called over HTTP by 1 part (ui) and sits on the path of 2 doors.
-- **desktop** is imported by no other part and sits on the path of 2 doors.
+- **desktop** is imported by no other part and sits on the path of 3 doors.
 - **apps/desktop/msix/Assets/** is written by desktop and read by desktop; a hand edit reaches every reader.
 
 ## What tends to change together
 
 No two source files changed together often enough to name.
 
-Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
+Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
 Every code part is imported by at least one test.
-
-4 test files run in no workflow: packages/server/src/engine-manager.test.ts, packages/server/src/presets.test.ts, packages/server/src/state.test.ts and 1 more.
 
 ## Written but never read
 
@@ -78,16 +81,15 @@ People write .github/, the repository root and site/. Nothing in this repository
 
 ## Where to start
 
-.github/workflows/ci.yml → packages/server/src/preset-store.ts → packages/server/src/state.ts
+.github/workflows/ci.yml → packages/server/src/index.ts → packages/server/src/server.ts → packages/server/src/engine-manager.ts → packages/server/src/state.ts
 
 Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
 - 1 import could not be resolved: `site/rack-focus.mjs` imports `playwright-core`, which is not declared.
-- 2 writes and 15 reads go to a path their caller passes, not to this repository.
-- 4 test files under `packages/server/src/` are not run by Release and CI on Linux, where the shell expands `**` as one directory level.
+- 2 writes and 17 reads go to a path their caller passes, not to this repository.
 - ui calls server over HTTP at 14 routes, a link no import shows: the map draws it, and no door's reach follows it.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
