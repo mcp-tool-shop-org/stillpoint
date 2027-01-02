@@ -7,19 +7,29 @@ import {
   type Preset,
 } from "../lib/api.js";
 import {
+  createBrowserAudioAdapter,
+  createServerAudioAdapter,
+  handleSseDisconnect,
+  type EngineMode,
+  type RegulatorModeAdapter,
+} from "../lib/regulator-adapters.js";
+import type { RegulatorError } from "../lib/regulator-errors.js";
+import {
+  computeTimerTick,
+  loadLocalPresets,
+  mergeCatalogTaglines,
+  shareMixLink,
+} from "../lib/regulator-helpers.js";
+import {
   buildStaticCatalog,
-  CURATED_SCENES,
   decodeMixHash,
-  encodeMixHash,
   StillpointWebAudioEngine,
   type EngineSnapshot,
 } from "../lib/stillpoint-audio-core.mjs";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "/api";
-const LOCAL_PRESETS_KEY = "stillpoint:mixes:v1";
+export type { EngineMode };
 
-export type EngineMode = "browser" | "server";
-
+const API_BASE = import.meta.env?.VITE_API_BASE || "/api";
 const STATIC_CATALOG: SoundCatalog = buildStaticCatalog();
 
 const INITIAL_SERVER_STATE: MixerState = {
@@ -29,25 +39,6 @@ const INITIAL_SERVER_STATE: MixerState = {
   timer: null,
   error: null,
 };
-
-function loadLocalPresets(): Preset[] {
-  try {
-    const raw = window.localStorage.getItem(LOCAL_PRESETS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLocalPresets(presets: Preset[]): void {
-  try {
-    window.localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
 
 export function useRegulator() {
   const engineRef = useRef<StillpointWebAudioEngine | null>(null);
@@ -69,12 +60,52 @@ export function useRegulator() {
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [timerEndTime, setTimerEndTime] = useState<number | null>(null);
   const [timerDisplay, setTimerDisplay] = useState<number | null>(null);
-  const [browserError, setBrowserError] = useState<{ code: string; message: string } | null>(null);
+  const [browserError, setBrowserError] = useState<RegulatorError | null>(null);
 
-  const muteMap = useRef<Map<string, number>>(new Map());
-  const masterVolumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const volumeTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const modeRef = useRef<EngineMode>(mode);
+  modeRef.current = mode;
+  const serverStateRef = useRef<MixerState>(serverState);
+  serverStateRef.current = serverState;
+  const localPresetsRef = useRef<Preset[]>(localPresets);
+  localPresetsRef.current = localPresets;
   const preFadeVolumeRef = useRef<number | null>(null);
+
+  const announce = useCallback((msg: string) => {
+    setStatusMessage(msg);
+  }, []);
+
+  const browserAdapterRef = useRef<RegulatorModeAdapter | null>(null);
+  if (!browserAdapterRef.current) {
+    browserAdapterRef.current = createBrowserAudioAdapter({
+      getEngine: () => engineRef.current,
+      staticCatalog: STATIC_CATALOG,
+      getLocalPresets: () => localPresetsRef.current,
+      setLocalPresets,
+      setActiveSceneId,
+      setError: setBrowserError,
+      setTimerEndTime,
+      getPreFadeVolume: () => preFadeVolumeRef.current,
+      setPreFadeVolume: (vol) => {
+        preFadeVolumeRef.current = vol;
+      },
+      announce,
+    });
+  }
+
+  const serverAdapterRef = useRef<RegulatorModeAdapter | null>(null);
+  if (!serverAdapterRef.current) {
+    serverAdapterRef.current = createServerAudioAdapter({
+      api,
+      getServerState: () => serverStateRef.current,
+      setServerState,
+      setServerPresets,
+      setActiveSceneId,
+      setStopping,
+      announce,
+    });
+  }
+
+  const activeAdapter = mode === "server" ? serverAdapterRef.current : browserAdapterRef.current;
 
   // Subscribe to local WebAudio engine updates & dispose on unmount
   useEffect(() => {
@@ -84,6 +115,7 @@ export function useRegulator() {
       unsub();
       engine.dispose();
       engineRef.current = null;
+      serverAdapterRef.current?.dispose();
     };
   }, []);
 
@@ -111,13 +143,7 @@ export function useRegulator() {
 
     api.getSounds().then((data) => {
       if (cancelled) return;
-      setCatalog({
-        ...data,
-        sounds: data.sounds.map((s) => {
-          const base = STATIC_CATALOG.sounds.find((st) => st.id === s.id);
-          return base ? { ...s, tagline: base.tagline } : s;
-        }),
-      });
+      setCatalog(mergeCatalogTaglines(data, STATIC_CATALOG));
       setServerAvailable(true);
       api.getDevices().then((d) => { if (!cancelled) setDevices(d); }).catch(() => {});
       api.getPresets().then((p) => { if (!cancelled) setServerPresets(p); }).catch(() => {});
@@ -129,18 +155,18 @@ export function useRegulator() {
           const next = JSON.parse(e.data) as MixerState;
           setServerState(next);
           setServerAvailable(true);
-          // Only auto-switch to server mode if native SonicRuntime is actually running
-          if (!next.error || (next.error.code !== "runtime_missing" && next.error.code !== "runtime_connect_failed")) {
-            setMode((prev) => (prev === "server" ? "server" : prev));
-          }
+          setBrowserError((prev) => (prev?.code === "connection_lost" ? null : prev));
         } catch {
           // Ignore malformed SSE payload
         }
       };
       es.onerror = () => {
         if (cancelled) return;
-        setServerAvailable(false);
-        setMode("browser");
+        handleSseDisconnect(modeRef.current, {
+          setServerAvailable,
+          setMode,
+          setBrowserError,
+        });
       };
     }).catch(() => {
       // Standalone browser WebAudio mode — no local server needed
@@ -153,9 +179,6 @@ export function useRegulator() {
     return () => {
       cancelled = true;
       es?.close();
-      for (const timer of volumeTimers.current.values()) clearTimeout(timer);
-      volumeTimers.current.clear();
-      if (masterVolumeTimer.current) clearTimeout(masterVolumeTimer.current);
     };
   }, []);
 
@@ -170,18 +193,21 @@ export function useRegulator() {
     }
 
     const tick = () => {
-      const remaining = Math.max(0, Math.ceil((effectiveEndTime - Date.now()) / 1000));
-      setTimerDisplay(remaining);
+      const currentMaster = engineRef.current?.getSnapshot().masterVolume ?? 0.8;
+      const result = computeTimerTick(
+        effectiveEndTime,
+        Date.now(),
+        preFadeVolumeRef.current,
+        currentMaster,
+      );
+      setTimerDisplay(result.remainingSec);
 
       if (mode === "browser" && engineRef.current) {
-        if (remaining <= 15 && remaining > 0) {
-          if (preFadeVolumeRef.current === null) {
-            preFadeVolumeRef.current = engineRef.current.getSnapshot().masterVolume;
-          }
-          const ratio = remaining / 15;
-          engineRef.current.setMasterVolume(preFadeVolumeRef.current * ratio * ratio);
+        preFadeVolumeRef.current = result.nextPreFadeVolume;
+        if (result.fadeVolume !== null) {
+          engineRef.current.setMasterVolume(result.fadeVolume);
         }
-        if (remaining <= 0) {
+        if (result.completed) {
           engineRef.current.stopAll(400);
           if (preFadeVolumeRef.current !== null) {
             const restore = preFadeVolumeRef.current;
@@ -210,298 +236,29 @@ export function useRegulator() {
         error: browserError,
       };
 
-  const announce = useCallback((msg: string) => {
-    setStatusMessage(msg);
-  }, []);
-
-  const addLayer = useCallback(async (soundId: string) => {
-    setActiveSceneId(null);
-    setBrowserError(null);
-    if (mode === "browser") {
-      try {
-        await engineRef.current?.addLayer(soundId, { volume: 0.52, pan: 0, tone: 0.55 });
-        const meta = STATIC_CATALOG.sounds.find((s) => s.id === soundId);
-        announce(`Added ${meta?.name ?? soundId}`);
-      } catch (err) {
-        setBrowserError({ code: "layer_limit", message: err instanceof Error ? err.message : String(err) });
-      }
-      return;
-    }
-    try {
-      await api.addLayer(soundId, 0.52);
-    } catch {
-      // Server error arrives via SSE
-    }
-  }, [mode, announce]);
-
-  const removeLayer = useCallback(async (playbackId: string) => {
-    setActiveSceneId(null);
-    if (mode === "browser") {
-      engineRef.current?.removeLayer(playbackId);
-      return;
-    }
-    try {
-      await api.removeLayer(playbackId);
-    } catch {
-      // Error via SSE
-    }
-  }, [mode]);
-
-  const setLayerVolume = useCallback((playbackId: string, level: number) => {
-    if (mode === "browser") {
-      engineRef.current?.setLayerVolume(playbackId, level);
-      return;
-    }
-    let prevVolume = level;
-    setServerState((s) => {
-      const existing = s.layers.find((l) => l.playbackId === playbackId);
-      if (existing) prevVolume = existing.volume;
-      return {
-        ...s,
-        layers: s.layers.map((l) => (l.playbackId === playbackId ? { ...l, volume: level } : l)),
-      };
-    });
-    const timers = volumeTimers.current;
-    const existingTimer = timers.get(playbackId);
-    if (existingTimer) clearTimeout(existingTimer);
-    timers.set(
-      playbackId,
-      setTimeout(() => {
-        api.setLayerVolume(playbackId, level).catch(() => {
-          setServerState((s) => ({
-            ...s,
-            layers: s.layers.map((l) => (l.playbackId === playbackId ? { ...l, volume: prevVolume } : l)),
-          }));
-        });
-        timers.delete(playbackId);
-      }, 80),
-    );
-  }, [mode]);
-
-  const setLayerPan = useCallback((playbackId: string, pan: number) => {
-    if (mode === "browser") {
-      engineRef.current?.setLayerPan(playbackId, pan);
-    }
-  }, [mode]);
-
-  const setLayerTone = useCallback((playbackId: string, tone: number) => {
-    if (mode === "browser") {
-      engineRef.current?.setLayerTone(playbackId, tone);
-    }
-  }, [mode]);
-
-  const toggleMute = useCallback((playbackId: string, currentVolume: number) => {
-    if (mode === "browser") {
-      engineRef.current?.toggleMute(playbackId);
-      return;
-    }
-    if (muteMap.current.has(playbackId)) {
-      const prev = muteMap.current.get(playbackId) ?? 0.5;
-      muteMap.current.delete(playbackId);
-      setLayerVolume(playbackId, prev);
-    } else {
-      muteMap.current.set(playbackId, currentVolume);
-      setLayerVolume(playbackId, 0);
-    }
-  }, [mode, setLayerVolume]);
-
-  const toggleSolo = useCallback((playbackId: string) => {
-    if (mode === "browser") {
-      engineRef.current?.toggleSolo(playbackId);
-    }
-  }, [mode]);
-
-  const isMuted = useCallback((playbackId: string) => {
-    if (mode === "browser") {
-      return browserSnap.layers.find((l) => l.playbackId === playbackId)?.muted ?? false;
-    }
-    return muteMap.current.has(playbackId);
-  }, [mode, browserSnap.layers]);
-
-  const stopAll = useCallback(async () => {
-    setActiveSceneId(null);
-    setTimerEndTime(null);
-    if (mode === "browser") {
-      engineRef.current?.stopAll(240);
-      announce("Stopped all layers and cleared timer.");
-      return;
-    }
-    setStopping(true);
-    try {
-      await api.stopAll();
-      if (serverState.timer) await api.cancelTimer().catch(() => {});
-    } catch {
-      // Error via SSE
-    } finally {
-      setStopping(false);
-    }
-  }, [mode, serverState.timer, announce]);
-
-  const togglePause = useCallback(async () => {
-    if (mode !== "browser" || !engineRef.current) return;
-    if (browserSnap.layers.length === 0) {
-      const scene = await engineRef.current.loadScene(CURATED_SCENES[0].id);
-      setActiveSceneId(scene.id);
-      announce(`Playing ${scene.name}`);
-      return;
-    }
-    const nowPaused = await engineRef.current.togglePause();
-    announce(nowPaused ? "Paused soundscape" : "Resumed soundscape");
-  }, [mode, browserSnap.layers.length, announce]);
-
-  const loadScene = useCallback(async (sceneId: string) => {
-    const scene = CURATED_SCENES.find((s) => s.id === sceneId);
-    if (!scene) return;
-    setBrowserError(null);
-    setActiveSceneId(sceneId);
-    if (mode === "browser") {
-      await engineRef.current?.loadScene(sceneId);
-      announce(`Loaded scene ${scene.name}`);
-      return;
-    }
-    try {
-      await api.stopAll();
-      for (const l of scene.layers) {
-        await api.addLayer(l.soundId, l.volume, 450);
-      }
-      announce(`Loaded scene ${scene.name}`);
-    } catch {
-      // Server SSE reports any errors
-    }
-  }, [mode, announce]);
-
-  const setDevice = useCallback(async (deviceId: string | null) => {
-    if (mode !== "server") return;
-    try {
-      await api.setDevice(deviceId);
-    } catch {
-      setServerState((s) => ({ ...s, error: { code: "device_failed", message: "Could not switch audio device" } }));
-    }
-  }, [mode]);
-
-  const setMasterVolume = useCallback((level: number) => {
-    if (mode === "browser") {
-      engineRef.current?.setMasterVolume(level);
-      return;
-    }
-    setServerState((s) => ({ ...s, masterVolume: level }));
-    if (masterVolumeTimer.current) clearTimeout(masterVolumeTimer.current);
-    masterVolumeTimer.current = setTimeout(() => {
-      api.setMasterVolume(level).catch(() => {});
-      masterVolumeTimer.current = null;
-    }, 80);
-  }, [mode]);
-
-  const setMasterWarmth = useCallback((warmth: number) => {
-    if (mode === "browser") {
-      engineRef.current?.setMasterWarmth(warmth);
-    }
-  }, [mode]);
-
-  const toggleMasterMute = useCallback(() => {
-    if (mode === "browser") {
-      const m = engineRef.current?.toggleMasterMute();
-      announce(m ? "Master output muted" : "Master output unmuted");
-    }
-  }, [mode, announce]);
-
-  const savePreset = useCallback(async (rawName: string) => {
-    const trimmed = rawName.trim();
-    if (!trimmed) return false;
-    if (mode === "browser") {
-      const snap = engineRef.current?.getSnapshot();
-      if (!snap || snap.layers.length === 0) return false;
-      const preset: Preset = {
-        id: `mix-${Date.now()}`,
-        name: trimmed,
-        layers: snap.layers.map((l) => ({ soundId: l.soundId, volume: l.volume, pan: l.pan, tone: l.tone })),
-      };
-      setLocalPresets((prev) => {
-        const next = [preset, ...prev.filter((p) => p.name.toLowerCase() !== trimmed.toLowerCase())].slice(0, 24);
-        saveLocalPresets(next);
-        return next;
-      });
-      announce(`Saved mix "${trimmed}"`);
-      return true;
-    }
-    try {
-      const preset = await api.savePreset(trimmed);
-      setServerPresets((ps) => [...ps, preset]);
-      announce(`Saved mix "${trimmed}"`);
-      return true;
-    } catch {
-      setServerState((s) => ({ ...s, error: { code: "preset_save_failed", message: "Could not save preset" } }));
-      return false;
-    }
-  }, [mode, announce]);
-
-  const loadPreset = useCallback(async (id: string) => {
-    setActiveSceneId(null);
-    if (mode === "browser") {
-      const preset = localPresets.find((p) => p.id === id);
-      if (!preset) return;
-      await engineRef.current?.loadMix(preset.layers);
-      announce(`Loaded mix "${preset.name}"`);
-      return;
-    }
-    try {
-      await api.loadPreset(id);
-    } catch {
-      setServerState((s) => ({ ...s, error: { code: "preset_load_failed", message: "Could not load preset" } }));
-    }
-  }, [mode, localPresets, announce]);
-
-  const deletePreset = useCallback(async (id: string) => {
-    if (mode === "browser") {
-      setLocalPresets((prev) => {
-        const next = prev.filter((p) => p.id !== id);
-        saveLocalPresets(next);
-        return next;
-      });
-      announce("Deleted saved mix");
-      return;
-    }
-    try {
-      await api.deletePreset(id);
-      setServerPresets((ps) => ps.filter((p) => p.id !== id));
-    } catch {
-      setServerState((s) => ({ ...s, error: { code: "preset_delete_failed", message: "Could not delete preset" } }));
-    }
-  }, [mode, announce]);
-
-  const setTimer = useCallback(async (seconds: number) => {
-    if (mode === "browser") {
-      preFadeVolumeRef.current = null;
-      setTimerEndTime(Date.now() + seconds * 1000);
-      announce(`Sleep timer set for ${Math.round(seconds / 60)} minutes`);
-      return;
-    }
-    try {
-      await api.setTimer(seconds);
-    } catch {
-      setServerState((s) => ({ ...s, error: { code: "timer_failed", message: "Could not set sleep timer" } }));
-    }
-  }, [mode, announce]);
-
-  const cancelTimer = useCallback(async () => {
-    if (mode === "browser") {
-      if (preFadeVolumeRef.current !== null && engineRef.current) {
-        engineRef.current.setMasterVolume(preFadeVolumeRef.current);
-        preFadeVolumeRef.current = null;
-      }
-      setTimerEndTime(null);
-      announce("Sleep timer cancelled");
-      return;
-    }
-    try {
-      await api.cancelTimer();
-    } catch {
-      setServerState((s) => ({ ...s, error: { code: "timer_cancel_failed", message: "Could not cancel sleep timer" } }));
-    }
-  }, [mode, announce]);
+  const addLayer = useCallback((soundId: string) => activeAdapter.addLayer(soundId), [activeAdapter]);
+  const removeLayer = useCallback((playbackId: string) => activeAdapter.removeLayer(playbackId), [activeAdapter]);
+  const setLayerVolume = useCallback((playbackId: string, level: number) => activeAdapter.setLayerVolume(playbackId, level), [activeAdapter]);
+  const setLayerPan = useCallback((playbackId: string, pan: number) => activeAdapter.setLayerPan(playbackId, pan), [activeAdapter]);
+  const setLayerTone = useCallback((playbackId: string, tone: number) => activeAdapter.setLayerTone(playbackId, tone), [activeAdapter]);
+  const toggleMute = useCallback((playbackId: string, currentVolume: number) => activeAdapter.toggleMute(playbackId, currentVolume), [activeAdapter]);
+  const toggleSolo = useCallback((playbackId: string) => activeAdapter.toggleSolo(playbackId), [activeAdapter]);
+  const isMuted = useCallback((playbackId: string) => activeAdapter.isMuted(playbackId), [activeAdapter, browserSnap.layers]);
+  const stopAll = useCallback(() => activeAdapter.stopAll(), [activeAdapter]);
+  const togglePause = useCallback(() => activeAdapter.togglePause(), [activeAdapter]);
+  const loadScene = useCallback((sceneId: string) => activeAdapter.loadScene(sceneId), [activeAdapter]);
+  const setDevice = useCallback((deviceId: string | null) => activeAdapter.setDevice(deviceId), [activeAdapter]);
+  const setMasterVolume = useCallback((level: number) => activeAdapter.setMasterVolume(level), [activeAdapter]);
+  const setMasterWarmth = useCallback((warmth: number) => activeAdapter.setMasterWarmth(warmth), [activeAdapter]);
+  const toggleMasterMute = useCallback(() => activeAdapter.toggleMasterMute(), [activeAdapter]);
+  const savePreset = useCallback((rawName: string) => activeAdapter.savePreset(rawName), [activeAdapter]);
+  const loadPreset = useCallback((id: string) => activeAdapter.loadPreset(id), [activeAdapter]);
+  const deletePreset = useCallback((id: string) => activeAdapter.deletePreset(id), [activeAdapter]);
+  const setTimer = useCallback((seconds: number) => activeAdapter.setTimer(seconds), [activeAdapter]);
+  const cancelTimer = useCallback(() => activeAdapter.cancelTimer(), [activeAdapter]);
 
   const copyShareLink = useCallback(async () => {
-    const hash = encodeMixHash({
+    const result = await shareMixLink({
       layers: activeState.layers.map((l) => ({
         soundId: l.soundId,
         volume: l.volume,
@@ -512,18 +269,12 @@ export function useRegulator() {
       masterWarmth: browserSnap.masterWarmth,
       breath: breathMode,
     });
-    const url = `${window.location.origin}${window.location.pathname}${hash}`;
-    try {
-      window.history.replaceState(null, "", hash);
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      }
-      announce("Shareable mix link copied to clipboard");
-      return true;
-    } catch {
-      announce("Updated URL hash with current mix");
-      return true;
-    }
+    announce(
+      result.copied
+        ? "Shareable mix link copied to clipboard"
+        : "Updated URL hash with current mix",
+    );
+    return true;
   }, [activeState.layers, activeState.masterVolume, browserSnap.masterWarmth, breathMode, announce]);
 
   const getFrequencyData = useCallback((buf?: Uint8Array) => {

@@ -30,7 +30,7 @@
       "partLabel": "server"
     },
     {
-      "doors": 2,
+      "doors": 3,
       "importedBy": [],
       "importedByTests": [],
       "kind": "part",
@@ -50,45 +50,149 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 8,
       "assigned": 0,
-      "changed": 2,
+      "changed": 22,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "site/rack-focus.mjs is now read by .github/workflows/pages.yml.",
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `.nvmrc` and `rust-toolchain.toml`.",
         "subjects": [
-          "site/rack-focus.mjs",
-          ".github/workflows/pages.yml"
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs apps/desktop/msix/build-msix.ps1, apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/ and 5 more.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "apps/desktop/msix/build-msix.ps1",
+          "apps/desktop/src-tauri/build.rs",
+          "packages/server/src/__tests__/",
+          "packages/server/src/engine-manager.test.ts",
+          "packages/server/src/presets.test.ts",
+          "packages/server/src/state.test.ts",
+          "packages/server/src/version-alignment.test.ts",
+          "packages/ui/tests/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also builds packages/server/src/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "packages/server/src/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 4 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "apps/desktop/src-tauri/Cargo.toml is now read by .github/workflows/ci.yml.",
+        "subjects": [
+          "apps/desktop/src-tauri/Cargo.toml",
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "packages/server/tsconfig.json is now read by .github/workflows/ci.yml and .github/workflows/release.yml.",
+        "subjects": [
+          "packages/server/tsconfig.json",
+          ".github/workflows/ci.yml",
+          ".github/workflows/release.yml"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 2 changed content, across 2 parts.",
+        "sentence": "8 files added and 22 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "04ec36d47fdede028a1fd0956d22c9de90887486",
-      "generatedAt": "2026-12-29T21:04:29.232Z"
+      "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f",
+      "generatedAt": "2027-01-01T03:49:08.794Z"
     },
     "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f",
-  "defaultBranch": "fix/ws19-stillpoint-rack",
-  "derived": "7 parts, mostly TypeScript (30 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; the busiest is Release, which reaches 3 parts. It deploys a site to GitHub Pages. People install the stillpoint desktop app.",
+  "commit": "212d31d3b3dda136556132ed204d45f565574d54",
+  "defaultBranch": "stitch/wave-o-stillpoint",
+  "derived": "7 parts, mostly TypeScript (36 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It deploys a site to GitHub Pages. People install the stillpoint desktop app.",
   "doors": [
     {
+      "builds": [
+        "packages/server/src/"
+      ],
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/ci.yml",
+      "id": ".github/workflows/ci.yml",
+      "landings": [
+        "apps/desktop/src-tauri/gen/schemas/"
+      ],
+      "name": "CI",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "desktop",
+          "depth": 0,
+          "files": 2
+        },
+        {
+          "boundary": "server",
+          "depth": 0,
+          "files": 17
+        },
+        {
+          "boundary": "ui",
+          "depth": 0,
+          "files": 19
+        }
+      ],
+      "runs": [
+        "apps/desktop/msix/build-msix.ps1",
+        "apps/desktop/src-tauri/build.rs",
+        "packages/server/src/__tests__/",
+        "packages/server/src/engine-manager.test.ts",
+        "packages/server/src/presets.test.ts",
+        "packages/server/src/routes/api.test.ts",
+        "packages/server/src/routes/events.test.ts",
+        "packages/server/src/state.test.ts",
+        "packages/server/src/version-alignment.test.ts",
+        "packages/ui/src/",
+        "packages/ui/tests/",
+        "packages/ui/vite.config.ts"
+      ],
+      "runsCount": 12,
+      "runsMore": 24,
+      "sends": [
+        "uploads coverage to Codecov"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request",
+        "on a push to main touching 10 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "builds": [
+        "packages/server/src/"
+      ],
       "checks": [
         "apps/desktop/src-tauri/src/main.rs"
       ],
@@ -110,72 +214,35 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 10
+          "files": 17
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 13
+          "files": 19
         }
       ],
       "runs": [
-        "packages/server/src/__tests__/domain-fuzz.test.ts",
-        "packages/server/src/__tests__/soundscape-engine.test.ts",
+        "apps/desktop/src-tauri/build.rs",
+        "packages/server/src/__tests__/",
+        "packages/server/src/engine-manager.test.ts",
+        "packages/server/src/presets.test.ts",
         "packages/server/src/routes/api.test.ts",
         "packages/server/src/routes/events.test.ts",
-        "apps/desktop/src-tauri/build.rs",
+        "packages/server/src/state.test.ts",
+        "packages/server/src/version-alignment.test.ts",
         "packages/ui/src/",
+        "packages/ui/tests/",
         "packages/ui/vite.config.ts"
       ],
-      "runsCount": 7,
-      "runsMore": 14,
+      "runsCount": 11,
+      "runsMore": 23,
       "sends": [
         "creates a GitHub release"
       ],
       "stages": [],
       "triggers": [
         "when a tag matching `v*` is pushed",
-        "or by hand"
-      ]
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
-      "file": ".github/workflows/ci.yml",
-      "id": ".github/workflows/ci.yml",
-      "landings": [],
-      "name": "CI",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "server",
-          "depth": 0,
-          "files": 10
-        },
-        {
-          "boundary": "ui",
-          "depth": 0,
-          "files": 13
-        }
-      ],
-      "runs": [
-        "packages/server/src/__tests__/domain-fuzz.test.ts",
-        "packages/server/src/__tests__/soundscape-engine.test.ts",
-        "packages/server/src/routes/api.test.ts",
-        "packages/server/src/routes/events.test.ts",
-        "packages/ui/src/",
-        "packages/ui/vite.config.ts"
-      ],
-      "runsCount": 6,
-      "runsMore": 13,
-      "sends": [
-        "uploads coverage to Codecov"
-      ],
-      "stages": [],
-      "triggers": [
-        "on a pull request",
-        "on a push to main touching 8 paths",
         "or by hand"
       ]
     },
@@ -298,15 +365,14 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-01T03:49:08.794Z",
+  "generatedAt": "2027-01-02T06:21:19.439Z",
   "limits": [
     "1 import could not be resolved: `site/rack-focus.mjs` imports `playwright-core`, which is not declared.",
-    "2 writes and 15 reads go to a path their caller passes, not to this repository.",
-    "4 test files under `packages/server/src/` are not run by Release and CI on Linux, where the shell expands `**` as one directory level.",
+    "2 writes and 17 reads go to a path their caller passes, not to this repository.",
     "ui calls server over HTTP at 14 routes, a link no import shows: the map draws it, and no door's reach follows it.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
-  "mainDoor": ".github/workflows/release.yml",
+  "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     ".claude": ".claude",
     ".github": ".github",
@@ -328,15 +394,17 @@
   "startDoor": ".github/workflows/ci.yml",
   "startHere": [
     ".github/workflows/ci.yml",
-    "packages/server/src/preset-store.ts",
+    "packages/server/src/index.ts",
+    "packages/server/src/server.ts",
+    "packages/server/src/engine-manager.ts",
     "packages/server/src/state.ts"
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 8,
+  "testFiles": 10,
   "testedBy": {
     "server": 7,
-    "ui": 1
+    "ui": 3
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,
@@ -351,8 +419,6 @@
   "unreadFiles": 0,
   "unreadNote": [],
   "untested": [],
-  "untestedNote": [
-    "4 test files run in no workflow: packages/server/src/engine-manager.test.ts, packages/server/src/presets.test.ts, packages/server/src/state.test.ts and 1 more."
-  ],
+  "untestedNote": [],
   "written": 3
 }
