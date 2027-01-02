@@ -50,76 +50,40 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 8,
+      "added": 3,
       "assigned": 0,
-      "changed": 22,
+      "changed": 4,
       "moved": 0,
-      "parts": 5,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "CI's push trigger now also names `.nvmrc` and `rust-toolchain.toml`.",
+        "sentence": "CI now also runs packages/server/src/security-and-fades.test.ts.",
         "subjects": [
-          ".github/workflows/ci.yml"
+          ".github/workflows/ci.yml",
+          "packages/server/src/security-and-fades.test.ts"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI now also runs apps/desktop/msix/build-msix.ps1, apps/desktop/src-tauri/build.rs, packages/server/src/__tests__/ and 5 more.",
+        "sentence": "Release now also runs packages/server/src/security-and-fades.test.ts.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "apps/desktop/msix/build-msix.ps1",
-          "apps/desktop/src-tauri/build.rs",
-          "packages/server/src/__tests__/",
-          "packages/server/src/engine-manager.test.ts",
-          "packages/server/src/presets.test.ts",
-          "packages/server/src/state.test.ts",
-          "packages/server/src/version-alignment.test.ts",
-          "packages/ui/tests/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also builds packages/server/src/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "packages/server/src/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 4 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "apps/desktop/src-tauri/Cargo.toml is now read by .github/workflows/ci.yml.",
-        "subjects": [
-          "apps/desktop/src-tauri/Cargo.toml",
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "packages/server/tsconfig.json is now read by .github/workflows/ci.yml and .github/workflows/release.yml.",
-        "subjects": [
-          "packages/server/tsconfig.json",
-          ".github/workflows/ci.yml",
-          ".github/workflows/release.yml"
+          ".github/workflows/release.yml",
+          "packages/server/src/security-and-fades.test.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "8 files added and 22 changed content, across 5 parts.",
+        "sentence": "3 files added and 4 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "6fbca7212a00e326ea81c098fa701c5bd5f2700f",
-      "generatedAt": "2027-01-01T03:49:08.794Z"
+      "commit": "212d31d3b3dda136556132ed204d45f565574d54",
+      "generatedAt": "2027-01-02T06:21:19.439Z"
     },
     "unchanged": false
   },
@@ -128,9 +92,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "212d31d3b3dda136556132ed204d45f565574d54",
-  "defaultBranch": "stitch/wave-o-stillpoint",
-  "derived": "7 parts, mostly TypeScript (36 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It deploys a site to GitHub Pages. People install the stillpoint desktop app.",
+  "commit": "cb6680c8139ee34bc0eb259dbc64ef089bb3d559",
+  "defaultBranch": "stitch/wave-u-stillpoint",
+  "derived": "7 parts, mostly TypeScript (39 files), JavaScript (5), CSS (3), Astro (2), Rust (2), HTML (1) and PowerShell (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It deploys a site to GitHub Pages. People install the stillpoint desktop app.",
   "doors": [
     {
       "builds": [
@@ -155,12 +119,12 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 17
+          "files": 18
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "runs": [
@@ -171,14 +135,15 @@
         "packages/server/src/presets.test.ts",
         "packages/server/src/routes/api.test.ts",
         "packages/server/src/routes/events.test.ts",
+        "packages/server/src/security-and-fades.test.ts",
         "packages/server/src/state.test.ts",
         "packages/server/src/version-alignment.test.ts",
         "packages/ui/src/",
         "packages/ui/tests/",
         "packages/ui/vite.config.ts"
       ],
-      "runsCount": 12,
-      "runsMore": 24,
+      "runsCount": 13,
+      "runsMore": 27,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -214,12 +179,12 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 17
+          "files": 18
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "runs": [
@@ -229,14 +194,15 @@
         "packages/server/src/presets.test.ts",
         "packages/server/src/routes/api.test.ts",
         "packages/server/src/routes/events.test.ts",
+        "packages/server/src/security-and-fades.test.ts",
         "packages/server/src/state.test.ts",
         "packages/server/src/version-alignment.test.ts",
         "packages/ui/src/",
         "packages/ui/tests/",
         "packages/ui/vite.config.ts"
       ],
-      "runsCount": 11,
-      "runsMore": 23,
+      "runsCount": 12,
+      "runsMore": 26,
       "sends": [
         "creates a GitHub release"
       ],
@@ -365,10 +331,10 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T06:21:19.439Z",
+  "generatedAt": "2027-01-02T07:54:17.707Z",
   "limits": [
     "1 import could not be resolved: `site/rack-focus.mjs` imports `playwright-core`, which is not declared.",
-    "2 writes and 17 reads go to a path their caller passes, not to this repository.",
+    "2 writes and 18 reads go to a path their caller passes, not to this repository.",
     "ui calls server over HTTP at 14 routes, a link no import shows: the map draws it, and no door's reach follows it.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -401,10 +367,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 10,
+  "testFiles": 12,
   "testedBy": {
-    "server": 7,
-    "ui": 3
+    "server": 8,
+    "ui": 4
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,

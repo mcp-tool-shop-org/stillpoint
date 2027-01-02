@@ -30,7 +30,16 @@ import {
     <div class="sp-horizon">
       <div class="sp-horizon-head">
         <span class="sp-horizon-label">Stereo Spectrum Horizon</span>
-        <div class="sp-pacer-bar" role="group" aria-label="Breathing regulation pacer">
+        <div class="sp-pacer-bar" role="group" aria-label="Breathing regulation pacer and motion controls">
+          <button
+            id="sp-visuals-toggle"
+            type="button"
+            class="sp-pacer-btn"
+            aria-pressed="false"
+            aria-label="Pause spectrum visuals"
+          >
+            Pause Visuals
+          </button>
           <span class="sp-pacer-caption">Breathing Pacer:</span>
           {BREATHING_PATTERNS.map((pat, idx) => (
             <button
@@ -216,6 +225,12 @@ import {
     decodeMixHash,
     StillpointWebAudioEngine,
   } from '../../../packages/ui/src/lib/stillpoint-audio-core.mjs';
+  import {
+    createSpectrumScheduler,
+    readSpectrumPaused,
+    shouldAnimateSpectrum,
+    writeSpectrumPaused,
+  } from '../../../packages/ui/src/lib/spectrum-motion';
 
   const STORAGE_KEY = 'stillpoint:site-mixes:v1';
   const engine = new StillpointWebAudioEngine();
@@ -287,6 +302,7 @@ import {
   const breathLabel = document.getElementById('sp-breath-label')!;
   const breathTime = document.getElementById('sp-breath-time')!;
   const breathLive = document.getElementById('sp-breath-live')!;
+  const visualsToggleBtn = document.getElementById('sp-visuals-toggle') as HTMLButtonElement;
   const canvas = document.getElementById('sp-spectrum-canvas') as HTMLCanvasElement;
   const ctx2d = canvas.getContext('2d');
 
@@ -658,6 +674,7 @@ import {
     }
 
     renderBrowserFilter();
+    syncSpectrumMotion();
   }
 
   engine.subscribe(() => renderRackAndStatus());
@@ -836,6 +853,7 @@ import {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    syncSpectrumMotion();
   }
 
   pacerBtns.forEach((btn) => {
@@ -845,20 +863,26 @@ import {
     });
   });
 
-  // Hydrate mix from URL hash if present
-  const hydrated = decodeMixHash(window.location.hash);
-  if (hydrated) {
-    if (hydrated.breath && hydrated.breath !== 'off') setPacerMode(hydrated.breath);
-    void engine.loadMix(hydrated.layers, {
-      masterVolume: hydrated.masterVolume,
-      masterWarmth: hydrated.masterWarmth,
-    }).catch(() => {});
-  }
-
-  // Spectrum Horizon Canvas with prefers-reduced-motion support
+  // Spectrum Horizon Canvas with pause control & dynamic prefers-reduced-motion support
   const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   let reducedMotion = reducedMotionMq?.matches ?? false;
-  reducedMotionMq?.addEventListener('change', (e) => { reducedMotion = e.matches; });
+  let visualsPaused = readSpectrumPaused();
+
+  function updateVisualsToggleUi() {
+    visualsToggleBtn.textContent = visualsPaused ? 'Resume Visuals' : 'Pause Visuals';
+    visualsToggleBtn.classList.toggle('is-active', visualsPaused);
+    visualsToggleBtn.setAttribute('aria-pressed', String(visualsPaused));
+    visualsToggleBtn.setAttribute(
+      'aria-label',
+      visualsPaused ? 'Resume spectrum visuals' : 'Pause spectrum visuals',
+    );
+    canvas.setAttribute(
+      'aria-label',
+      visualsPaused
+        ? 'Paused ambient soundscape frequency spectrum horizon'
+        : 'Ambient soundscape frequency spectrum horizon',
+    );
+  }
 
   const freqBuf = new Uint8Array(128);
   function renderCanvasFrame(now: number) {
@@ -893,16 +917,23 @@ import {
 
     const snap = engine.getSnapshot();
     const isPlaying = snap.layers.length > 0 && !snap.paused && snap.audioState === 'running';
-    const liveFreq = isPlaying ? engine.getFrequencyData(freqBuf) : null;
+    const animateSpectrum = shouldAnimateSpectrum({
+      isPlaying,
+      breathMode,
+      reducedMotion,
+      visualsPaused,
+    });
+    const staticVisuals = reducedMotion || visualsPaused;
+    const liveFreq = animateSpectrum ? engine.getFrequencyData(freqBuf) : null;
     const bars = 48;
     const step = w / bars;
-    const t = reducedMotion ? 0.6 : now * 0.0009;
+    const t = animateSpectrum ? now * 0.0009 : 0.6;
 
     ctx2d.beginPath();
     for (let i = 0; i <= bars; i++) {
       const x = i * step;
       let amp: number;
-      if (liveFreq && !reducedMotion) {
+      if (liveFreq) {
         const bin = Math.min(liveFreq.length - 1, Math.floor((i / bars) * 44));
         amp = (liveFreq[bin] / 255) * (h * 0.44) + 3 * dpr;
       } else if (isPlaying) {
@@ -921,7 +952,7 @@ import {
     for (let j = 0; j < bars; j++) {
       const bx = j * step + step * 0.3;
       let bAmp: number;
-      if (liveFreq && !reducedMotion) {
+      if (liveFreq) {
         const bin = Math.min(liveFreq.length - 1, Math.floor((j / bars) * 44));
         bAmp = (liveFreq[bin] / 255) * (h * 0.38);
       } else if (isPlaying) {
@@ -937,7 +968,7 @@ import {
       const bs = computeBreathState(breathMode, (now - breathStart) / 1000);
       breathLabel.textContent = bs.label;
       breathTime.textContent = `${bs.remainingSec.toFixed(1)}s`;
-      breathOrb.style.transform = reducedMotion ? 'scale(1)' : `scale(${(0.72 + bs.scale * 0.72).toFixed(2)})`;
+      breathOrb.style.transform = staticVisuals ? 'scale(1)' : `scale(${(0.72 + bs.scale * 0.72).toFixed(2)})`;
       if (bs.phase !== lastBreathPhase) {
         lastBreathPhase = bs.phase;
         breathLive.textContent = bs.label;
@@ -945,25 +976,48 @@ import {
     }
   }
 
-  function animLoop(now: number) {
-    renderCanvasFrame(now);
-    if (!reducedMotion) {
-      requestAnimationFrame(animLoop);
-    }
+  const spectrumScheduler = createSpectrumScheduler({
+    onFrame: renderCanvasFrame,
+  });
+
+  function syncSpectrumMotion() {
+    const snap = engine.getSnapshot();
+    const isPlaying = snap.layers.length > 0 && !snap.paused && snap.audioState === 'running';
+    spectrumScheduler.sync({
+      isPlaying,
+      breathMode,
+      reducedMotion,
+      visualsPaused,
+    });
+  }
+
+  reducedMotionMq?.addEventListener('change', (e) => {
+    reducedMotion = e.matches;
+    syncSpectrumMotion();
+  });
+
+  visualsToggleBtn.addEventListener('click', () => {
+    visualsPaused = !visualsPaused;
+    writeSpectrumPaused(visualsPaused);
+    updateVisualsToggleUi();
+    syncSpectrumMotion();
+    announce(visualsPaused ? 'Spectrum visuals paused.' : 'Spectrum visuals resumed.');
+  });
+
+  updateVisualsToggleUi();
+
+  // Hydrate mix from URL hash if present
+  const hydrated = decodeMixHash(window.location.hash);
+  if (hydrated) {
+    if (hydrated.breath && hydrated.breath !== 'off') setPacerMode(hydrated.breath);
+    void engine.loadMix(hydrated.layers, {
+      masterVolume: hydrated.masterVolume,
+      masterWarmth: hydrated.masterWarmth,
+    }).catch(() => {});
   }
 
   renderSavedMixes();
   renderRackAndStatus();
-  if (reducedMotion) {
-    renderCanvasFrame(performance.now());
-    setInterval(() => {
-      if (breathMode !== 'off' || engine.getSnapshot().layers.length > 0) {
-        renderCanvasFrame(performance.now());
-      }
-    }, 300);
-  } else {
-    requestAnimationFrame(animLoop);
-  }
 </script>
 
 <style>
