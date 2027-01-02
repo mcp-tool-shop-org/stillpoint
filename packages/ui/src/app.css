@@ -437,6 +437,11 @@ body {
 }
 
 .sp-btn-secondary:hover:not(:disabled) { border-color: var(--sp-danger); color: #fecaca; }
+.sp-btn-secondary--muted {
+  background: var(--sp-danger-soft);
+  border-color: var(--sp-danger);
+  color: #fecaca;
+}
 .sp-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .sp-master-slider {
@@ -501,6 +506,11 @@ body {
 }
 
 .sp-chip-btn:hover:not(:disabled) { border-color: var(--sp-accent-hi); }
+.sp-chip-btn--active {
+  background: var(--sp-accent-soft);
+  border-color: var(--sp-accent-hi);
+  color: #ffffff;
+}
 .sp-chip-btn--teal:hover:not(:disabled) { border-color: var(--sp-teal); color: var(--sp-teal); }
 .sp-chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -569,6 +579,25 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.sp-shortcuts-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+}
+
+.sp-shortcuts-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .sp-shortcuts-hint { font-size: 0.78rem; color: var(--sp-text-muted); }

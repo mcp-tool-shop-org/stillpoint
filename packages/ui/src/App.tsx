@@ -6,6 +6,12 @@ import { LayerStrip } from "./components/LayerStrip.js";
 import { DeviceSelect } from "./components/DeviceSelect.js";
 import { ErrorBanner } from "./components/ErrorBanner.js";
 import { CURATED_SCENES, MAX_LAYERS } from "./lib/stillpoint-audio-core.mjs";
+import {
+  readShortcutMode,
+  resolveShortcutAction,
+  writeShortcutMode,
+  type ShortcutMode,
+} from "./lib/shortcuts.js";
 import "./app.css";
 
 const TIMER_OPTIONS: { label: string; seconds: number }[] = [
@@ -63,6 +69,12 @@ export function App() {
 
   const [mixName, setMixName] = useState("");
   const [shareCopied, setShareCopied] = useState(false);
+  const [shortcutMode, setShortcutMode] = useState<ShortcutMode>(() => readShortcutMode());
+
+  const handleShortcutModeChange = (next: ShortcutMode) => {
+    setShortcutMode(next);
+    writeShortcutMode(next);
+  };
 
   const layerCount = state.layers.length;
   const isPlaying = mode === "browser"
@@ -76,27 +88,28 @@ export function App() {
       : "Stillpoint — Ambient Soundscape Studio";
   }, [layerCount]);
 
-  // Keyboard shortcuts (Space = pause/resume or play, M = mute master, Esc = stop all)
+  // Keyboard shortcuts (WCAG 2.2 SC 2.1.4: modifier-scoped by default, configurable to Off / Alt+Shift / Single key)
   useEffect(() => {
+    if (shortcutMode === "off") return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
-      if (e.key === " ") {
-        e.preventDefault();
-        if (mode === "browser") void togglePause();
-        else if (layerCount > 0) void stopAll();
-      } else if (e.key === "Escape" && layerCount > 0) {
-        e.preventDefault();
+      const action = resolveShortcutAction(e, {
+        shortcutMode,
+        audioMode: mode,
+        layerCount,
+      });
+      if (!action) return;
+      e.preventDefault();
+      if (action === "toggle-play") {
+        void togglePause();
+      } else if (action === "stop-all") {
         void stopAll();
-      } else if ((e.key === "m" || e.key === "M") && mode === "browser") {
-        e.preventDefault();
+      } else if (action === "toggle-master-mute") {
         toggleMasterMute();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mode, layerCount, togglePause, stopAll, toggleMasterMute]);
+  }, [shortcutMode, mode, layerCount, togglePause, stopAll, toggleMasterMute]);
 
   const activeSoundIds = useMemo(
     () => new Set(state.layers.map((l) => l.soundId)),
@@ -241,13 +254,23 @@ export function App() {
           <section className="sp-console" aria-label="Master Controls">
             <div className="sp-console-left">
               {mode === "browser" && (
-                <button
-                  type="button"
-                  className="sp-btn-primary"
-                  onClick={() => void togglePause()}
-                >
-                  {isPlaying ? "Pause" : "Play"}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="sp-btn-primary"
+                    onClick={() => void togglePause()}
+                  >
+                    {isPlaying ? "Pause" : "Play"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`sp-btn-secondary${browserSnap.masterMuted ? " sp-btn-secondary--muted" : ""}`}
+                    aria-pressed={browserSnap.masterMuted}
+                    onClick={toggleMasterMute}
+                  >
+                    {browserSnap.masterMuted ? "Unmute" : "Mute"}
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -398,9 +421,6 @@ export function App() {
             {layerCount === 0 ? (
               <div className="sp-empty-rack">
                 <p>Choose a curated scene above or pick any sound below to begin your mix.</p>
-                <p className="sp-shortcuts-hint">
-                  Shortcuts: <kbd>Space</kbd> play / pause · <kbd>M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click Pan to center
-                </p>
               </div>
             ) : (
               <div className="layers">
@@ -425,6 +445,42 @@ export function App() {
                 ))}
               </div>
             )}
+
+            <div className="sp-shortcuts-bar">
+              <p className="sp-shortcuts-hint">
+                {shortcutMode === "off" ? (
+                  <>Keyboard shortcuts disabled · Use console buttons or re-enable · Double-click Pan to center</>
+                ) : shortcutMode === "modifier" ? (
+                  <>
+                    Shortcuts: <kbd>Alt+Shift+Space</kbd> play / pause · <kbd>Alt+Shift+M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click Pan to center
+                  </>
+                ) : (
+                  <>
+                    Shortcuts: <kbd>Space</kbd> play / pause · <kbd>M</kbd> mute · <kbd>Esc</kbd> stop all · Double-click Pan to center
+                  </>
+                )}
+              </p>
+              <div className="sp-shortcuts-controls" role="group" aria-label="Keyboard shortcuts mode">
+                <span className="sp-timer-label">Shortcuts</span>
+                {(
+                  [
+                    { id: "off", label: "Off" },
+                    { id: "modifier", label: "Alt+Shift" },
+                    { id: "single", label: "Single key" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`sp-chip-btn${shortcutMode === opt.id ? " sp-chip-btn--active" : ""}`}
+                    aria-pressed={shortcutMode === opt.id}
+                    onClick={() => handleShortcutModeChange(opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </section>
 
           {/* 10-Category 50-Sound Browser */}
