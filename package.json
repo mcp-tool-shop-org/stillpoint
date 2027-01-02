@@ -1,7 +1,7 @@
 {
   "name": "stillpoint",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Stillpoint — ambient sound regulator powered by sonic-core",
   "workspaces": [
     "packages/*",
