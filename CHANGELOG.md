@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1] - 2027-01-02
+
+### Security, Audio Engine & Accessibility
+- **Loopback-only API, DNS-rebinding/CORS guards & voice bounds (`#55`, `#58`, `#61`, `#62`):** Bound the local mixer API strictly to loopback, guarded against DNS rebinding and cross-origin requests, decoupled regulator audio modes, bounded concurrent WebAudio voices and fade timers, and cleaned up fading layers.
+- **Studio WCAG 2.2 AA & keyboard ergonomics (`#59`, `#60`, `#62`, `#63`):** Preserved keyboard focus across mixer updates, added configurable keyboard shortcuts, a master mute button, Pause Visuals toggle, accessible slider controls, modal focus restoration, tray labels, and WCAG AA contrast.
+- **CI & standalone desktop build (`#56`, `#57`):** Exercised the unsigned Windows desktop build and complete server suite in CI without requiring a sibling audio checkout.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added
