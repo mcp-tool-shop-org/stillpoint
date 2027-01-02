@@ -630,60 +630,60 @@
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 63
+              "line": 92
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 104
+              "line": 136
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 194
+              "line": 239
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 238
+              "line": 300
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 245
+              "line": 310
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 254
+              "line": 324
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 299
+              "line": 372
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 396
+              "line": 471
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 413
+              "line": 488
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 447
+              "line": 523
             },
             {
               "in": "apiRouter",
               "kind": "catch",
-              "line": 467
+              "line": 543
             }
           ],
-          "hash": "f199d048bf42557886ddf3f8b33eb84d78b33af1f011fe655a407f2bd721619b",
+          "hash": "aa38cd05a279af7120b2b5529160410935b6b657678dfa4ed51c64f772911ca7",
           "importNames": [
             {
               "form": "import",
@@ -785,11 +785,28 @@
           "path": "packages/server/src/routes/events.ts"
         },
         {
+          "hash": "4385b3476de914a5071490cae759c4ff25832c05d0b995fe8634251bb8bbfa6d",
+          "importOrder": [
+            "packages/server/src/state.ts",
+            "packages/server/src/server.ts",
+            "packages/server/src/routes/api.ts"
+          ],
+          "importsFiles": [
+            "packages/server/src/routes/api.ts",
+            "packages/server/src/server.ts",
+            "packages/server/src/state.ts"
+          ],
+          "path": "packages/server/src/security-and-fades.test.ts",
+          "testFramework": "node --test"
+        },
+        {
           "exports": [
             "createServer",
+            "getAllowedOrigins",
+            "isAllowedHost",
             "listenLocal"
           ],
-          "hash": "99515c455cf76cc26061123c9637623b9fb9406299bf7f9bfb879bfb3129cb70",
+          "hash": "cbad871aee04046ad97ffd65e90e39893894784af7bf5d08a02862f9a822d251",
           "importNames": [
             {
               "form": "import",
@@ -797,6 +814,18 @@
               "names": [
                 {
                   "name": "default"
+                },
+                {
+                  "name": "Request",
+                  "type": true
+                },
+                {
+                  "name": "Response",
+                  "type": true
+                },
+                {
+                  "name": "NextFunction",
+                  "type": true
                 }
               ],
               "purl": "pkg:npm/express",
@@ -870,20 +899,20 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 9,
+          "reads": 10,
           "where": [
             "caller"
           ],
           "writes": 2
         }
       ],
-      "outsideReads": 9,
+      "outsideReads": 10,
       "outsideWrites": 2,
       "role": "code",
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 7,
+      "testedBy": 8,
       "unresolvedSites": 0
     },
     {
@@ -987,7 +1016,7 @@
           "path": "site/rack-focus.mjs"
         },
         {
-          "hash": "5b937119214dd57c0f0e3fba67c9def18f8bad5d3ab165c442c0c66c10523fed",
+          "hash": "7052f4d3300da7d9223e08f7b56aa3bba81d013bdd52aa0f3201a92743f10f6e",
           "importsFiles": [
             "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
@@ -1426,7 +1455,7 @@
           "exports": [
             "SpectrumHorizon"
           ],
-          "hash": "ddf9b82e0fc43f2ba172b56fc87743e9fae907561d9d9c218aaa8d94d5e3163f",
+          "hash": "1dbcf9bae34934d111f22512728c80878531346cf49cb7077f2945bd5cdd0e34",
           "importNames": [
             {
               "form": "import",
@@ -1447,7 +1476,12 @@
               "typeOnly": false
             }
           ],
+          "importOrder": [
+            "packages/ui/src/lib/stillpoint-audio-core.mjs",
+            "packages/ui/src/lib/spectrum-motion.ts"
+          ],
           "importsFiles": [
+            "packages/ui/src/lib/spectrum-motion.ts",
             "packages/ui/src/lib/stillpoint-audio-core.mjs"
           ],
           "packages": [
@@ -1696,6 +1730,29 @@
           "path": "packages/ui/src/lib/shortcuts.ts"
         },
         {
+          "exports": [
+            "createSpectrumScheduler",
+            "readSpectrumPaused",
+            "resolveSpectrumSchedule",
+            "shouldAnimateSpectrum",
+            "writeSpectrumPaused"
+          ],
+          "failurePaths": [
+            {
+              "in": "readSpectrumPaused",
+              "kind": "catch",
+              "line": 26
+            },
+            {
+              "in": "writeSpectrumPaused",
+              "kind": "catch",
+              "line": 44
+            }
+          ],
+          "hash": "87e5d7538b84c451a8cb03c365b4406defc7a6e8c0080470e43922456a34f6c1",
+          "path": "packages/ui/src/lib/spectrum-motion.ts"
+        },
+        {
           "hash": "a726a128a77ca4cb6bb6f1f471cedc88885d31b7ca9543a6aa6fe48b2e09dc85",
           "path": "packages/ui/src/lib/stillpoint-audio-core.d.mts"
         },
@@ -1875,6 +1932,14 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "65702dd201de889d547a7b3ead6405ac8c5ce4ea4e7f8dcea017fec59903315b",
+          "importsFiles": [
+            "packages/ui/src/lib/spectrum-motion.ts"
+          ],
+          "path": "packages/ui/tests/spectrum-motion.test.ts",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "b8b2327280fe4d80e062c9819fe8c249ef2268e8098806754063a48bcc95784b",
           "path": "packages/ui/tsconfig.json"
         },
@@ -1939,7 +2004,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 3,
+      "testedBy": 4,
       "unresolvedSites": 0
     }
   ],
@@ -2150,12 +2215,12 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 17
+          "files": 18
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "readers": [],
@@ -2215,6 +2280,12 @@
         {
           "job": "build",
           "matched": true,
+          "path": "packages/server/src/security-and-fades.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
           "path": "packages/server/src/state.test.ts",
           "runKind": "executes"
         },
@@ -2247,7 +2318,7 @@
           "via": "vite build"
         }
       ],
-      "runsCount": 13,
+      "runsCount": 14,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -2264,7 +2335,7 @@
         {
           "coverage": true,
           "dir": "packages/server",
-          "files": 8,
+          "files": 9,
           "job": "build",
           "junit": true,
           "runner": "node --test",
@@ -2277,7 +2348,7 @@
         {
           "coverage": true,
           "dir": "packages/ui",
-          "files": 2,
+          "files": 3,
           "job": "build",
           "junit": true,
           "runner": "node --test",
@@ -2774,12 +2845,12 @@
         {
           "boundary": "server",
           "depth": 0,
-          "files": 17
+          "files": 18
         },
         {
           "boundary": "ui",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "readers": [],
@@ -2841,6 +2912,12 @@
         {
           "job": "verify",
           "matched": true,
+          "path": "packages/server/src/security-and-fades.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "packages/server/src/state.test.ts",
           "runKind": "executes"
         },
@@ -2888,7 +2965,7 @@
           "via": "vite build"
         }
       ],
-      "runsCount": 13,
+      "runsCount": 14,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -2904,7 +2981,7 @@
       "tests": [
         {
           "dir": "packages/server",
-          "files": 8,
+          "files": 9,
           "job": "verify",
           "runner": "node --test",
           "step": "Test and build workspaces",
@@ -2916,7 +2993,7 @@
         },
         {
           "dir": "packages/ui",
-          "files": 2,
+          "files": 3,
           "job": "verify",
           "runner": "node --test",
           "step": "Test and build workspaces",
@@ -3082,8 +3159,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "212d31d3b3dda136556132ed204d45f565574d54",
-    "tracked": 145
+    "commit": "cb6680c8139ee34bc0eb259dbc64ef089bb3d559",
+    "tracked": 148
   },
   "landings": [
     {
@@ -3709,7 +3786,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 10,
+  "testFiles": 12,
   "unassigned": [],
   "workspaces": [
     "apps/desktop",

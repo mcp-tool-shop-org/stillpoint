@@ -3,6 +3,12 @@ import {
   BREATHING_PATTERNS,
   computeBreathState,
 } from "../lib/stillpoint-audio-core.mjs";
+import {
+  createSpectrumScheduler,
+  readSpectrumPaused,
+  shouldAnimateSpectrum,
+  writeSpectrumPaused,
+} from "../lib/spectrum-motion.js";
 
 interface Props {
   isPlaying: boolean;
@@ -37,6 +43,15 @@ export function SpectrumHorizon({
     if (typeof window === "undefined" || !window.matchMedia) return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
+  const [visualsPaused, setVisualsPaused] = useState<boolean>(() => readSpectrumPaused());
+
+  const handleToggleVisuals = () => {
+    setVisualsPaused((prev) => {
+      const next = !prev;
+      writeSpectrumPaused(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!window.matchMedia) return;
@@ -61,9 +76,10 @@ export function SpectrumHorizon({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let rafId = 0;
-    let intervalId: ReturnType<typeof setInterval> | null = null;
     const freqBuf = new Uint8Array(128);
+    const motionInput = { isPlaying, breathMode, reducedMotion, visualsPaused };
+    const animateSpectrum = shouldAnimateSpectrum(motionInput);
+    const staticVisuals = reducedMotion || visualsPaused;
 
     const draw = (now: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -95,17 +111,17 @@ export function SpectrumHorizon({
       ctx.lineTo(w, baseY);
       ctx.stroke();
 
-      const liveFreq = isPlaying ? getFrequencyData(freqBuf) : null;
+      const liveFreq = animateSpectrum ? getFrequencyData(freqBuf) : null;
       const bars = 48;
       const step = w / bars;
-      const t = reducedMotion ? 0.6 : now * 0.0009;
+      const t = animateSpectrum ? now * 0.0009 : 0.6;
 
       // Smooth ambient horizon ribbon
       ctx.beginPath();
       for (let i = 0; i <= bars; i++) {
         const x = i * step;
         let amp: number;
-        if (liveFreq && !reducedMotion) {
+        if (liveFreq) {
           const bin = Math.min(liveFreq.length - 1, Math.floor((i / bars) * 44));
           amp = (liveFreq[bin] / 255) * (h * 0.44) + 3 * dpr;
         } else if (isPlaying) {
@@ -125,7 +141,7 @@ export function SpectrumHorizon({
       for (let j = 0; j < bars; j++) {
         const bx = j * step + step * 0.3;
         let bAmp: number;
-        if (liveFreq && !reducedMotion) {
+        if (liveFreq) {
           const bin = Math.min(liveFreq.length - 1, Math.floor((j / bars) * 44));
           bAmp = (liveFreq[bin] / 255) * (h * 0.38);
         } else if (isPlaying) {
@@ -143,7 +159,7 @@ export function SpectrumHorizon({
         setBreathVisual({
           label: bs.label,
           remaining: `${bs.remainingSec.toFixed(1)}s`,
-          scale: bs.scale,
+          scale: staticVisuals ? 0.5 : bs.scale,
           active: true,
         });
         if (bs.phase !== lastPhaseRef.current) {
@@ -153,23 +169,10 @@ export function SpectrumHorizon({
       }
     };
 
-    if (reducedMotion) {
-      draw(performance.now());
-      if (breathMode !== "off") {
-        intervalId = setInterval(() => draw(performance.now()), 250);
-      }
-      return () => {
-        if (intervalId) clearInterval(intervalId);
-      };
-    }
-
-    const loop = (now: number) => {
-      draw(now);
-      rafId = requestAnimationFrame(loop);
-    };
-    rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, breathMode, reducedMotion, getFrequencyData]);
+    const scheduler = createSpectrumScheduler({ onFrame: draw });
+    scheduler.sync(motionInput);
+    return () => scheduler.dispose();
+  }, [isPlaying, breathMode, reducedMotion, visualsPaused, getFrequencyData]);
 
   return (
     <section className="sp-horizon" aria-label="Stereo Spectrum Horizon and Breathing Pacer">
@@ -186,7 +189,16 @@ export function SpectrumHorizon({
           </span>
         </div>
 
-        <div className="sp-pacer-group" role="group" aria-label="Breathing regulation pacer">
+        <div className="sp-pacer-group" role="group" aria-label="Breathing regulation pacer and motion controls">
+          <button
+            type="button"
+            className={`sp-pacer-btn${visualsPaused ? " sp-pacer-btn--active" : ""}`}
+            aria-pressed={visualsPaused}
+            aria-label={visualsPaused ? "Resume spectrum visuals" : "Pause spectrum visuals"}
+            onClick={handleToggleVisuals}
+          >
+            {visualsPaused ? "Resume Visuals" : "Pause Visuals"}
+          </button>
           <span className="sp-pacer-heading">Breathing Pacer:</span>
           {BREATHING_PATTERNS.map((pat) => {
             const active = breathMode === pat.id;
@@ -212,9 +224,11 @@ export function SpectrumHorizon({
           className="sp-canvas"
           role="img"
           aria-label={
-            isPlaying
-              ? `Live stereo audio spectrum for ${layerCount} active ambient layer${layerCount === 1 ? "" : "s"}`
-              : "Idle ambient spectrum horizon"
+            visualsPaused
+              ? "Paused ambient spectrum horizon"
+              : isPlaying
+                ? `Live stereo audio spectrum for ${layerCount} active ambient layer${layerCount === 1 ? "" : "s"}`
+                : "Idle ambient spectrum horizon"
           }
         />
 
@@ -224,8 +238,8 @@ export function SpectrumHorizon({
               <span
                 className="sp-breath-orb"
                 style={{
-                  transform: reducedMotion ? "scale(1)" : `scale(${(0.7 + breathVisual.scale * 0.75).toFixed(2)})`,
-                  opacity: reducedMotion ? 0.9 : 0.65 + breathVisual.scale * 0.35,
+                  transform: reducedMotion || visualsPaused ? "scale(1)" : `scale(${(0.7 + breathVisual.scale * 0.75).toFixed(2)})`,
+                  opacity: reducedMotion || visualsPaused ? 0.9 : 0.65 + breathVisual.scale * 0.35,
                 }}
               />
               <span className="sp-breath-label">{breathVisual.label}</span>

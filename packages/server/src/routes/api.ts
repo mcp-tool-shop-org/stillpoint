@@ -11,6 +11,19 @@ import {
 import * as presetStore from "../preset-store.js";
 
 const PLAY_TIMEOUT = 10_000;
+export const MAX_FADE_MS = 30_000;
+const FADE_STEP_MS = 50;
+
+function parseFadeMs(raw: unknown): { ok: true; value: number } | { ok: false; error: string } {
+  if (raw === undefined) return { ok: true, value: 0 };
+  if (typeof raw !== "number" || !Number.isFinite(raw) || raw < 0 || raw > MAX_FADE_MS) {
+    return {
+      ok: false,
+      error: `fadeMs must be a finite number between 0 and ${MAX_FADE_MS}`,
+    };
+  }
+  return { ok: true, value: raw };
+}
 
 export function apiRouter(
   engine: MixerEngine,
@@ -18,6 +31,22 @@ export function apiRouter(
 ): Router {
   const router = Router();
   const inFlight = new Set<string>();
+  const activeFades = new Map<string, ReturnType<typeof setInterval>>();
+
+  function clearFade(playbackId: string): void {
+    const handle = activeFades.get(playbackId);
+    if (handle !== undefined) {
+      clearInterval(handle);
+      activeFades.delete(playbackId);
+    }
+  }
+
+  function clearAllFades(): void {
+    for (const handle of activeFades.values()) {
+      clearInterval(handle);
+    }
+    activeFades.clear();
+  }
 
   // Sleep timer handle — stored in closure so DELETE /timer can cancel it
   let timerHandle: ReturnType<typeof setTimeout> | null = null;
@@ -78,6 +107,9 @@ export function apiRouter(
     state.setDevice(newDeviceId);
     process.stderr.write(`[stillpoint] device: ${newDeviceId ?? 'default'}\n`);
 
+    // Cancel any active fades before re-routing layers to the new device
+    clearAllFades();
+
     // Re-route all active layers to the new device
     const activeLayers = [...state.current.layers];
     for (const layer of activeLayers) {
@@ -130,7 +162,12 @@ export function apiRouter(
     }
 
     const layerVolumeParsed = typeof volume === "number" ? volume : undefined;
-    const fadeDuration = typeof fadeMs === "number" && fadeMs > 0 ? fadeMs : 0;
+    const parsedFade = parseFadeMs(fadeMs);
+    if (!parsedFade.ok) {
+      res.status(400).json({ error: parsedFade.error });
+      return;
+    }
+    const fadeDuration = parsedFade.value;
 
     process.stderr.write(`[stillpoint] add: ${soundId}\n`);
 
@@ -156,6 +193,7 @@ export function apiRouter(
     const initialVolume = fadeDuration > 0 ? 0 : layerVolume * masterVolume;
 
     inFlight.add(soundId);
+    let playTimeoutHandle: ReturnType<typeof setTimeout> | null = null;
     try {
       const source: Source = {
         kind: "asset",
@@ -168,26 +206,33 @@ export function apiRouter(
           initial_volume: initialVolume,
           output_device_id: state.current.deviceId ?? undefined,
         }),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('play timeout')), PLAY_TIMEOUT),
-        ),
+        new Promise<never>((_, reject) => {
+          playTimeoutHandle = setTimeout(() => reject(new Error('play timeout')), PLAY_TIMEOUT);
+        }),
       ]);
 
       state.addLayer(soundId, playbackId, layerVolume);
       state.clearError();
 
-      // FT-S-004: fade in — linear ramp from 0 to target over fadeDuration ms
+      // FT-S-004: fade in — linear ramp from 0 to target over bounded fadeDuration ms
       if (fadeDuration > 0) {
-        const STEP_MS = 50;
-        const steps = Math.max(1, Math.round(fadeDuration / STEP_MS));
+        clearFade(playbackId);
+        const steps = Math.max(1, Math.round(fadeDuration / FADE_STEP_MS));
         let step = 0;
         const interval = setInterval(() => {
+          const currentLayer = state.current.layers.find((l) => l.playbackId === playbackId);
+          if (!currentLayer) {
+            clearFade(playbackId);
+            return;
+          }
           step++;
           const fraction = Math.min(step / steps, 1);
-          const vol = layerVolume * masterVolume * fraction;
+          const vol = currentLayer.volume * state.current.masterVolume * fraction;
           engine.set_volume(playbackId, vol).catch(() => {/* layer may have been removed */});
-          if (step >= steps) clearInterval(interval);
-        }, STEP_MS);
+          if (step >= steps) clearFade(playbackId);
+        }, FADE_STEP_MS);
+        interval.unref?.();
+        activeFades.set(playbackId, interval);
       }
 
       res.json({ playbackId });
@@ -196,6 +241,7 @@ export function apiRouter(
       state.setError("play_failed", msg);
       res.status(500).json({ error: msg });
     } finally {
+      if (playTimeoutHandle !== null) clearTimeout(playTimeoutHandle);
       inFlight.delete(soundId);
     }
   });
@@ -213,6 +259,12 @@ export function apiRouter(
 
     process.stderr.write(`[stillpoint] remove: ${playbackId}\n`);
 
+    const parsedFade = parseFadeMs(fadeMs);
+    if (!parsedFade.ok) {
+      res.status(400).json({ error: parsedFade.error });
+      return;
+    }
+
     // F-A-006: reject unknown playbackId instead of silently succeeding
     const layer = state.current.layers.find(l => l.playbackId === playbackId);
     if (!layer) {
@@ -220,34 +272,52 @@ export function apiRouter(
       return;
     }
 
-    const fadeDuration = typeof fadeMs === "number" && fadeMs > 0 ? fadeMs : 0;
+    // Cancel any existing fade-in or fade-out for this layer so timers never stack
+    clearFade(playbackId);
+
+    const fadeDuration = parsedFade.value;
 
     if (fadeDuration > 0) {
       // FT-S-004: fade out — linear ramp from current volume to 0, then stop
       const startVolume = layer.volume * state.current.masterVolume;
-      const STEP_MS = 50;
-      const steps = Math.max(1, Math.round(fadeDuration / STEP_MS));
+      const steps = Math.max(1, Math.round(fadeDuration / FADE_STEP_MS));
       let step = 0;
+      let ticking = false;
       res.json({ ok: true }); // respond immediately; fade happens in background
       const interval = setInterval(async () => {
-        step++;
-        const fraction = Math.max(0, 1 - step / steps);
-        const vol = startVolume * fraction;
+        if (ticking) return;
+        if (!state.current.layers.some((l) => l.playbackId === playbackId)) {
+          clearFade(playbackId);
+          return;
+        }
+        ticking = true;
         try {
-          await engine.set_volume(playbackId, vol);
-        } catch {
-          // layer may have already stopped
-        }
-        if (step >= steps) {
-          clearInterval(interval);
+          step++;
+          const fraction = Math.max(0, 1 - step / steps);
+          const vol = startVolume * fraction;
           try {
-            await engine.stop(playbackId);
-          } catch (err) {
-            process.stderr.write(`[stillpoint] remove stop failed: ${err}\n`);
+            await engine.set_volume(playbackId, vol);
+          } catch {
+            // layer may have already stopped
           }
-          state.removeLayer(playbackId);
+          if (step >= steps) {
+            clearFade(playbackId);
+            if (!state.current.layers.some((l) => l.playbackId === playbackId)) {
+              return;
+            }
+            try {
+              await engine.stop(playbackId);
+            } catch (err) {
+              process.stderr.write(`[stillpoint] remove stop failed: ${err}\n`);
+            }
+            state.removeLayer(playbackId);
+          }
+        } finally {
+          ticking = false;
         }
-      }, STEP_MS);
+      }, FADE_STEP_MS);
+      interval.unref?.();
+      activeFades.set(playbackId, interval);
     } else {
       try {
         await engine.stop(playbackId);
@@ -291,6 +361,9 @@ export function apiRouter(
       return;
     }
 
+    // Cancel any active fade on this layer so it does not overwrite explicit volume
+    clearFade(playbackId);
+
     // FT-S-003: scale by master volume when setting layer volume
     const scaledLevel = safeLevel * state.current.masterVolume;
 
@@ -310,6 +383,7 @@ export function apiRouter(
   router.post("/stop-all", async (_req: Request, res: Response) => {
     if (!checkRateLimit(res)) return;
 
+    clearAllFades();
     const { layers } = state.current;
     process.stderr.write(`[stillpoint] stop-all (${layers.length} layers)\n`);
     // F-A-008: stop all layers in parallel
@@ -345,6 +419,7 @@ export function apiRouter(
 
   /** Helper: stop-all logic used by timer */
   async function stopAllLayers() {
+    clearAllFades();
     const { layers } = state.current;
     await Promise.allSettled(layers.map(l => engine.stop(l.playbackId)));
     state.clearAllLayers();
@@ -424,6 +499,7 @@ export function apiRouter(
       return;
     }
     // Stop all current layers
+    clearAllFades();
     const { layers } = state.current;
     await Promise.allSettled(layers.map(l => engine.stop(l.playbackId)));
     state.clearAllLayers();
