@@ -146,7 +146,7 @@ export function resolveShortcutAction(
 
   const isMuteKey =
     event.key === "m" || event.key === "M" || event.code === "KeyM";
-  if (isMuteKey && audioMode === "browser") {
+  if (isMuteKey) {
     return "toggle-master-mute";
   }
 

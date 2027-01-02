@@ -36,7 +36,7 @@ import {
             type="button"
             class="sp-pacer-btn"
             aria-pressed="false"
-            aria-label="Pause spectrum visuals"
+            title="Pause visuals"
           >
             Pause Visuals
           </button>
@@ -101,6 +101,7 @@ import {
     <div class="sp-console" role="region" aria-label="Master soundscape controls">
       <div class="sp-console-group">
         <button id="sp-play-btn" type="button" class="sp-btn-primary">Play</button>
+        <button id="sp-mute-btn" type="button" class="sp-btn-secondary" aria-pressed="false">Mute</button>
         <button id="sp-stop-btn" type="button" class="sp-btn-secondary" disabled>Stop All</button>
 
         <label class="sp-range-wrap">
@@ -108,7 +109,7 @@ import {
             <span>Master</span>
             <span id="sp-master-vol-val" class="sp-mono">80%</span>
           </span>
-          <input id="sp-master-vol" type="range" min="0" max="100" value="80" class="sp-range" aria-label="Master volume" />
+          <input id="sp-master-vol" type="range" min="0" max="100" value="80" class="sp-range" aria-label="Master volume" aria-valuetext="80%" />
         </label>
 
         <label class="sp-range-wrap">
@@ -116,7 +117,7 @@ import {
             <span>Warmth</span>
             <span id="sp-master-warmth-val" class="sp-mono">55%</span>
           </span>
-          <input id="sp-master-warmth" type="range" min="0" max="100" value="55" class="sp-range sp-range--teal" aria-label="Master warmth filter" />
+          <input id="sp-master-warmth" type="range" min="0" max="100" value="55" class="sp-range sp-range--teal" aria-label="Master warmth filter" aria-valuetext="55% warmth" />
         </label>
       </div>
 
@@ -154,7 +155,7 @@ import {
       <div id="sp-layer-rack" class="sp-layer-rack"></div>
       <div id="sp-empty-rack" class="sp-empty-rack">
         <p>Select a curated scene above or toggle any of the {SOUNDS.length} sounds below to build your ambient mix.</p>
-        <p class="sp-shortcuts">Double-click any Pan slider to reset to Center (C) · Local-only WebAudio (zero network calls)</p>
+        <p class="sp-shortcuts">Double-click or press 0 / Enter on any Pan slider to reset to Center (C) · Local-only WebAudio (zero network calls)</p>
       </div>
     </div>
 
@@ -231,6 +232,11 @@ import {
     shouldAnimateSpectrum,
     writeSpectrumPaused,
   } from '../../../packages/ui/src/lib/spectrum-motion';
+  import {
+    formatPanValueText,
+    formatPercentValueText,
+    isPanCenterResetKey,
+  } from '../../../packages/ui/src/lib/slider-a11y';
 
   const STORAGE_KEY = 'stillpoint:site-mixes:v1';
   const engine = new StillpointWebAudioEngine();
@@ -243,6 +249,7 @@ import {
   let lastBreathPhase = 'off';
   let timerEnd: number | null = null;
   let timerMinutes: number | null = null;
+  let lastTimerBtn: HTMLButtonElement | null = null;
   let timerTickId: ReturnType<typeof setInterval> | null = null;
   let preFadeMaster: number | null = null;
 
@@ -276,6 +283,7 @@ import {
   const statusPill = document.getElementById('sp-status-pill')!;
   const statusText = document.getElementById('sp-status-text')!;
   const playBtn = document.getElementById('sp-play-btn') as HTMLButtonElement;
+  const muteBtn = document.getElementById('sp-mute-btn') as HTMLButtonElement;
   const stopBtn = document.getElementById('sp-stop-btn') as HTMLButtonElement;
   const masterVolInput = document.getElementById('sp-master-vol') as HTMLInputElement;
   const masterVolVal = document.getElementById('sp-master-vol-val')!;
@@ -407,9 +415,16 @@ import {
       delBtn.textContent = '×';
       delBtn.setAttribute('aria-label', `Delete saved mix ${mix.name}`);
       delBtn.addEventListener('click', () => {
+        const deletedIndex = savedMixes.findIndex((m) => m.id === mix.id);
         savedMixes = savedMixes.filter((m) => m.id !== mix.id);
         persistSavedMixes(savedMixes);
         renderSavedMixes();
+        const remainingDels = Array.from(savedList.querySelectorAll<HTMLButtonElement>('.sp-saved-del'));
+        if (remainingDels.length > 0) {
+          remainingDels[Math.min(Math.max(deletedIndex, 0), remainingDels.length - 1)].focus();
+        } else {
+          saveNameInput.focus();
+        }
         announce(`Deleted saved mix ${mix.name}.`);
       });
 
@@ -461,14 +476,26 @@ import {
 
     layerCountEl.textContent = `${count} / ${MAX_LAYERS} active`;
     playBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    muteBtn.classList.toggle('is-muted', snap.masterMuted);
+    muteBtn.setAttribute('aria-pressed', String(snap.masterMuted));
     stopBtn.disabled = count === 0;
     saveBtn.disabled = count === 0;
     shareBtn.disabled = count === 0;
 
-    masterVolInput.value = String(Math.round(snap.masterVolume * 100));
-    masterVolVal.textContent = `${Math.round(snap.masterVolume * 100)}%`;
-    masterWarmthInput.value = String(Math.round(snap.masterWarmth * 100));
-    masterWarmthVal.textContent = `${Math.round(snap.masterWarmth * 100)}%`;
+    const masterVolPct = Math.round(snap.masterVolume * 100);
+    const masterWarmthPct = Math.round(snap.masterWarmth * 100);
+    masterVolInput.value = String(masterVolPct);
+    masterVolVal.textContent = `${masterVolPct}%`;
+    masterVolInput.setAttribute(
+      'aria-valuetext',
+      formatPercentValueText(masterVolPct, { muted: snap.masterMuted }),
+    );
+    masterWarmthInput.value = String(masterWarmthPct);
+    masterWarmthVal.textContent = `${masterWarmthPct}%`;
+    masterWarmthInput.setAttribute(
+      'aria-valuetext',
+      formatPercentValueText(masterWarmthPct, { suffix: 'warmth' }),
+    );
 
     // Honest status pill
     let tone = 'ready';
@@ -501,14 +528,21 @@ import {
 
     // Keep surviving DOM nodes, focus, and pointer capture across engine updates.
     const active = new Set(snap.layers.map(layer => layer.soundId));
+    const orderedIds = Array.from(strips.keys());
     for (const [id, strip] of strips) {
       if (active.has(id)) continue;
       const focused = strip.row.contains(document.activeElement);
+      const removedIdx = orderedIds.indexOf(id);
       strip.row.remove();
       strips.delete(id);
       if (focused) {
-        const pill = soundPills.find(p => p.dataset.sound === id && !p.hidden && !p.disabled);
-        (pill ?? searchInput).focus();
+        const survivingRows = Array.from(layerRack.querySelectorAll<HTMLButtonElement>('.sp-icon-btn--remove'));
+        if (survivingRows.length > 0) {
+          survivingRows[Math.min(Math.max(removedIdx, 0), survivingRows.length - 1)].focus();
+        } else {
+          const pill = soundPills.find(p => p.dataset.sound === id && !p.hidden && !p.disabled);
+          (pill ?? searchInput).focus();
+        }
       }
     }
     emptyRack.hidden = count > 0;
@@ -546,16 +580,17 @@ import {
       const sliders = document.createElement('div');
       sliders.className = 'sp-layer-sliders';
 
-      const syncSliders: Array<(value: number) => void> = [];
+      const syncSliders: Array<(value: number, muted?: boolean) => void> = [];
       const makeSlider = (
         lbl: string,
         min: number,
         max: number,
         val: number,
         fmt: (v: number) => string,
+        fmtValueText: (v: number, muted?: boolean) => string,
         cls: string,
         onInput: (v: number) => void,
-        onDblClick?: () => void,
+        onCenterReset?: () => void,
       ) => {
         const wrap = document.createElement('label');
         wrap.className = 'sp-range-wrap';
@@ -575,41 +610,69 @@ import {
         inp.value = String(val);
         inp.className = cls;
         inp.setAttribute('aria-label', `${lbl} for ${name}`);
-        if (onDblClick) {
-          inp.title = 'Double-click to center (C)';
-          inp.addEventListener('dblclick', onDblClick);
+        inp.setAttribute('aria-valuetext', fmtValueText(val, layer.muted));
+        if (onCenterReset) {
+          inp.title = 'Double-click or press 0 / Enter to center (C)';
+          inp.addEventListener('dblclick', onCenterReset);
+          inp.addEventListener('keydown', (e) => {
+            if (isPanCenterResetKey(e)) {
+              e.preventDefault();
+              onCenterReset();
+            }
+          });
         }
         inp.addEventListener('input', () => {
           const n = Number(inp.value);
           sVal.textContent = fmt(n);
+          inp.setAttribute('aria-valuetext', fmtValueText(n));
           onInput(n);
         });
-        syncSliders.push(value => {
+        syncSliders.push((value, muted) => {
           const n = Math.round(value * 100);
           if (inp.value !== String(n)) inp.value = String(n);
           if (sVal.textContent !== fmt(n)) sVal.textContent = fmt(n);
+          const nextVt = fmtValueText(n, muted);
+          if (inp.getAttribute('aria-valuetext') !== nextVt) inp.setAttribute('aria-valuetext', nextVt);
         });
         wrap.append(metaRow, inp);
         return wrap;
       };
 
       sliders.append(
-        makeSlider('Vol', 0, 100, Math.round(layer.volume * 100), (v) => `${v}%`, 'sp-range', (v) => {
-          engine.setLayerVolume(layer.soundId, v / 100);
-        }),
+        makeSlider(
+          'Vol',
+          0,
+          100,
+          Math.round(layer.volume * 100),
+          (v) => `${v}%`,
+          (v, muted) => formatPercentValueText(v, { muted }),
+          'sp-range',
+          (v) => { engine.setLayerVolume(layer.soundId, v / 100); },
+        ),
         makeSlider(
           'Pan',
           -100,
           100,
           Math.round(layer.pan * 100),
           (v) => formatPan(v / 100),
+          (v) => formatPanValueText(v / 100),
           'sp-range sp-range--teal',
           (v) => { engine.setLayerPan(layer.soundId, Math.abs(v) <= 4 ? 0 : v / 100); },
-          () => { engine.setLayerPan(layer.soundId, 0); },
+          () => {
+            engine.setLayerPan(layer.soundId, 0);
+            announce(`Centered pan for ${name}.`);
+          },
         ),
-        makeSlider('Tone', 0, 100, Math.round(layer.tone * 100), (v) => `${v}%`, 'sp-range sp-range--teal', (v) => {
-          engine.setLayerTone(layer.soundId, v / 100);
-        }),
+        makeSlider(
+          'Tone',
+          0,
+          100,
+          Math.round(layer.tone * 100),
+          (v) => `${v}%`,
+          (v) => formatPercentValueText(v, { suffix: 'warmth' }),
+          'sp-range sp-range--teal',
+          (v) => { engine.setLayerTone(layer.soundId, v / 100); },
+        ),
       );
 
       const actions = document.createElement('div');
@@ -657,7 +720,7 @@ import {
           row.classList.toggle('is-muted', current.muted);
           row.classList.toggle('is-solo', current.solo);
           dot.classList.toggle('is-muted', current.muted);
-          syncSliders[0](current.volume);
+          syncSliders[0](current.volume, current.muted);
           syncSliders[1](current.pan);
           syncSliders[2](current.tone);
           soloBtn.classList.toggle('is-solo', current.solo);
@@ -708,6 +771,11 @@ import {
     announce(nowPaused ? 'Paused soundscape.' : 'Resumed soundscape.');
   });
 
+  muteBtn.addEventListener('click', () => {
+    const nowMuted = engine.toggleMasterMute();
+    announce(nowMuted ? 'Master output muted.' : 'Master output unmuted.');
+  });
+
   stopBtn.addEventListener('click', () => {
     activeSceneId = null;
     clearSleepTimer(true);
@@ -731,12 +799,15 @@ import {
         clearSleepTimer(true);
         announce('Sleep timer cancelled.');
       } else {
+        lastTimerBtn = btn;
         startSleepTimer(mins);
       }
     });
   });
   timerCancel.addEventListener('click', () => {
+    const returnTarget = lastTimerBtn ?? timerBtns[0] ?? null;
     clearSleepTimer(true);
+    returnTarget?.focus();
     announce('Sleep timer cancelled.');
   });
 
@@ -869,13 +940,12 @@ import {
   let visualsPaused = readSpectrumPaused();
 
   function updateVisualsToggleUi() {
-    visualsToggleBtn.textContent = visualsPaused ? 'Resume Visuals' : 'Pause Visuals';
+    visualsToggleBtn.textContent = 'Pause Visuals';
     visualsToggleBtn.classList.toggle('is-active', visualsPaused);
     visualsToggleBtn.setAttribute('aria-pressed', String(visualsPaused));
-    visualsToggleBtn.setAttribute(
-      'aria-label',
-      visualsPaused ? 'Resume spectrum visuals' : 'Pause spectrum visuals',
-    );
+    visualsToggleBtn.title = visualsPaused
+      ? 'Visuals paused — activate to resume'
+      : 'Pause visuals';
     canvas.setAttribute(
       'aria-label',
       visualsPaused
@@ -1091,7 +1161,7 @@ import {
     padding: 0.4rem 0.85rem;
     border-radius: 9999px;
     background: #09090b;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     font-size: 0.8rem;
     font-weight: 600;
     color: #f4f4f5;
@@ -1149,7 +1219,7 @@ import {
   .sp-pacer-btn {
     background: #09090b;
     color: #b4b4c0;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     border-radius: 9999px;
     padding: 0.3rem 0.75rem;
     font-size: 0.78rem;
@@ -1224,7 +1294,7 @@ import {
 
   .sp-scene-card {
     background: #1b1d27;
-    border: 1px solid #27272a;
+    border: 1px solid #7c7c88;
     border-radius: 0.75rem;
     padding: 0.85rem 1rem;
     text-align: left;
@@ -1235,7 +1305,7 @@ import {
     transition: border-color 0.15s, background 0.15s;
   }
 
-  .sp-scene-card:hover { background: #222534; border-color: #71717a; }
+  .sp-scene-card:hover { background: #222534; border-color: #a78bfa; }
   .sp-scene-card.is-active { background: #2e1065; border-color: #a78bfa; }
 
   .sp-scene-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
@@ -1265,7 +1335,7 @@ import {
   }
 
   .sp-btn-primary {
-    background: #8b5cf6;
+    background: #6d28d9;
     color: #ffffff;
     border: 1px solid #a78bfa;
     border-radius: 9999px;
@@ -1274,12 +1344,12 @@ import {
     font-weight: 700;
     cursor: pointer;
   }
-  .sp-btn-primary:hover { background: #7c3aed; }
+  .sp-btn-primary:hover { background: #5b21b6; }
 
   .sp-btn-secondary {
     background: #13141b;
     color: #f4f4f5;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     border-radius: 9999px;
     padding: 0.5rem 1rem;
     font-size: 0.84rem;
@@ -1287,6 +1357,7 @@ import {
     cursor: pointer;
   }
   .sp-btn-secondary:hover:not(:disabled) { border-color: #f87171; color: #fecaca; }
+  .sp-btn-secondary.is-muted { background: #3a161c; border-color: #f87171; color: #fecaca; }
   .sp-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .sp-shell :global(.sp-range-wrap) { display: flex; flex-direction: column; gap: 0.25rem; min-width: 118px; }
@@ -1330,7 +1401,7 @@ import {
     width: 128px;
     background: #09090b;
     color: #f4f4f5;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     border-radius: 9999px;
     padding: 0.36rem 0.75rem;
     font-size: 0.8rem;
@@ -1340,7 +1411,7 @@ import {
   .sp-chip-btn {
     background: #13141b;
     color: #f4f4f5;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     border-radius: 9999px;
     padding: 0.36rem 0.75rem;
     font-size: 0.78rem;
@@ -1360,7 +1431,7 @@ import {
     display: inline-flex;
     align-items: center;
     background: #1b1d27;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     border-radius: 9999px;
     overflow: hidden;
   }
@@ -1369,7 +1440,7 @@ import {
   }
   .sp-shell :global(.sp-saved-load:hover) { color: #a78bfa; }
   .sp-shell :global(.sp-saved-del) {
-    background: none; border: none; border-left: 1px solid #27272a; color: #b4b4c0; font-size: 0.95rem; padding: 0.3rem 0.65rem; cursor: pointer;
+    background: none; border: none; border-left: 1px solid #7c7c88; color: #b4b4c0; font-size: 0.95rem; padding: 0.3rem 0.65rem; cursor: pointer;
   }
   .sp-shell :global(.sp-saved-del:hover) { color: #f87171; }
 
@@ -1377,7 +1448,7 @@ import {
   .sp-layer-rack { display: flex; flex-direction: column; gap: 0.5rem; }
   .sp-empty-rack {
     background: #1b1d27;
-    border: 1px dashed #52525b;
+    border: 1px dashed #7c7c88;
     border-radius: 0.75rem;
     padding: 1.5rem 1.25rem;
     text-align: center;
@@ -1408,7 +1479,7 @@ import {
   .sp-shell :global(.sp-layer-sliders) { display: grid; grid-template-columns: repeat(3, minmax(92px, 1fr)); gap: 0.85rem; }
   .sp-shell :global(.sp-layer-actions) { display: flex; align-items: center; gap: 0.4rem; }
   .sp-shell :global(.sp-icon-btn) {
-    min-width: 32px; height: 32px; border-radius: 0.5rem; border: 1px solid #52525b; background: #13141b; color: #f4f4f5;
+    min-width: 32px; height: 32px; border-radius: 0.5rem; border: 1px solid #7c7c88; background: #13141b; color: #f4f4f5;
     font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   }
   .sp-shell :global(.sp-icon-btn.is-solo) { background: #0f2f2d; border-color: #5eead4; color: #5eead4; }
@@ -1425,7 +1496,7 @@ import {
     width: 100%;
     background: #09090b;
     color: #f4f4f5;
-    border: 1px solid #52525b;
+    border: 1px solid #7c7c88;
     border-radius: 9999px;
     padding: 0.5rem 0.9rem;
     font-size: 0.84rem;
@@ -1435,24 +1506,25 @@ import {
   .sp-cat-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .sp-cat-tab {
     display: inline-flex; align-items: center; gap: 0.38rem;
-    background: #1b1d27; color: #b4b4c0; border: 1px solid #27272a;
+    background: #1b1d27; color: #b4b4c0; border: 1px solid #7c7c88;
     border-radius: 9999px; padding: 0.36rem 0.8rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;
   }
-  .sp-cat-tab:hover { color: #fafafa; border-color: #71717a; }
-  .sp-cat-tab.is-active { background: #8b5cf6; color: #ffffff; border-color: #a78bfa; }
-  .sp-cat-count { font-size: 0.72rem; opacity: 0.85; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .sp-cat-tab:hover { color: #fafafa; border-color: #a78bfa; }
+  .sp-cat-tab.is-active { background: #6d28d9; color: #ffffff; border-color: #a78bfa; }
+  .sp-cat-count { font-size: 0.72rem; opacity: 0.92; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .sp-cat-tab.is-active .sp-cat-count { opacity: 1; color: #ffffff; }
 
   .sp-sound-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .sp-sound-pill {
     display: inline-flex; align-items: center; gap: 0.45rem;
-    background: #1b1d27; color: #f4f4f5; border: 1px solid #27272a;
+    background: #1b1d27; color: #f4f4f5; border: 1px solid #7c7c88;
     border-radius: 9999px; padding: 0.44rem 0.85rem; font-size: 0.83rem; font-weight: 500; cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
   }
   .sp-sound-pill:hover:not(:disabled) { border-color: #a78bfa; background: #222534; }
   .sp-sound-pill.is-active { background: #2e1065; border-color: #a78bfa; color: #f5f3ff; }
   .sp-sound-pill:disabled { opacity: 0.45; cursor: not-allowed; }
-  .sp-sound-dot { width: 7px; height: 7px; border-radius: 50%; background: #52525b; }
+  .sp-sound-dot { width: 7px; height: 7px; border-radius: 50%; background: #7c7c88; }
   .sp-sound-pill.is-active .sp-sound-dot { background: #5eead4; box-shadow: 0 0 8px rgba(94, 234, 212, 0.75); }
   .sp-sound-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #b4b4c0; }
 

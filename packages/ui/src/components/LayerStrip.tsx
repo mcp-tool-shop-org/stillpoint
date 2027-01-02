@@ -1,4 +1,9 @@
 import type { AmbientSound } from "../lib/api.js";
+import {
+  formatPanValueText,
+  formatPercentValueText,
+  isPanCenterResetKey,
+} from "../lib/slider-a11y.js";
 
 interface Props {
   sound: AmbientSound | undefined;
@@ -11,6 +16,7 @@ interface Props {
   showSpatialControls: boolean;
   onVolumeChange: (playbackId: string, level: number) => void;
   onPanChange: (playbackId: string, pan: number) => void;
+  onPanReset?: (soundName: string) => void;
   onToneChange: (playbackId: string, tone: number) => void;
   onMute: (playbackId: string, currentVolume: number) => void;
   onSolo: (playbackId: string) => void;
@@ -34,6 +40,7 @@ export function LayerStrip({
   showSpatialControls,
   onVolumeChange,
   onPanChange,
+  onPanReset,
   onToneChange,
   onMute,
   onSolo,
@@ -45,7 +52,10 @@ export function LayerStrip({
   const tonePct = Math.round(tone * 100);
 
   return (
-    <div className={`layer-strip${muted ? " layer-strip--muted" : ""}${solo ? " layer-strip--solo" : ""}`}>
+    <div
+      className={`layer-strip${muted ? " layer-strip--muted" : ""}${solo ? " layer-strip--solo" : ""}`}
+      data-playback-id={playbackId}
+    >
       <div className="layer-info">
         <div className="layer-name-row">
           <span
@@ -71,6 +81,7 @@ export function LayerStrip({
             value={volPct}
             onChange={(e) => onVolumeChange(playbackId, Number(e.target.value) / 100)}
             aria-label={`Volume for ${label}`}
+            aria-valuetext={formatPercentValueText(volPct, { muted })}
           />
         </label>
 
@@ -87,13 +98,24 @@ export function LayerStrip({
                 min={-100}
                 max={100}
                 value={panPct}
-                title="Double-click to center (C)"
-                onDoubleClick={() => onPanChange(playbackId, 0)}
+                title="Double-click or press 0 / Enter to center (C)"
+                onDoubleClick={() => {
+                  onPanChange(playbackId, 0);
+                  onPanReset?.(label);
+                }}
+                onKeyDown={(e) => {
+                  if (isPanCenterResetKey(e)) {
+                    e.preventDefault();
+                    onPanChange(playbackId, 0);
+                    onPanReset?.(label);
+                  }
+                }}
                 onChange={(e) => {
                   const raw = Number(e.target.value);
                   onPanChange(playbackId, Math.abs(raw) <= 4 ? 0 : raw / 100);
                 }}
                 aria-label={`Stereo pan for ${label}`}
+                aria-valuetext={formatPanValueText(pan)}
               />
             </label>
 
@@ -110,6 +132,7 @@ export function LayerStrip({
                 value={tonePct}
                 onChange={(e) => onToneChange(playbackId, Number(e.target.value) / 100)}
                 aria-label={`Tone warmth for ${label}`}
+                aria-valuetext={formatPercentValueText(tonePct, { suffix: "warmth" })}
               />
             </label>
           </>
@@ -146,6 +169,7 @@ export function LayerStrip({
         <button
           type="button"
           className="layer-remove"
+          data-layer-remove={playbackId}
           onClick={() => onRemove(playbackId)}
           title={`Remove ${label}`}
           aria-label={`Remove ${label}`}

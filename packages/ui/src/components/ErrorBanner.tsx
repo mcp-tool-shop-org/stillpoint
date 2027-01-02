@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface Props {
   error: { code: string; message: string } | null;
+  onDismissFocus?: () => void;
 }
 
-export function ErrorBanner({ error }: Props) {
+export function ErrorBanner({ error, onDismissFocus }: Props) {
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
   const errorKey = error ? `${error.code}:${error.message}` : null;
 
   useEffect(() => {
@@ -14,13 +16,26 @@ export function ErrorBanner({ error }: Props) {
 
   if (!error || errorKey === dismissedKey) return null;
 
+  const handleDismiss = () => {
+    const hadFocus = Boolean(bannerRef.current?.contains(document.activeElement));
+    setDismissedKey(errorKey);
+    if (hadFocus) {
+      if (onDismissFocus) {
+        onDismissFocus();
+      } else {
+        document.getElementById("sp-main")?.focus();
+      }
+    }
+  };
+
   return (
-    <div className="error-banner" role="alert">
+    <div ref={bannerRef} className="error-banner" role="alert">
       <span className="error-message">{error.message}</span>
       <span className="error-code">{error.code}</span>
       <div className="error-actions">
         {error.code === "connection_lost" && (
           <button
+            type="button"
             className="error-retry"
             onClick={() => window.location.reload()}
             aria-label="Retry connection"
@@ -29,8 +44,9 @@ export function ErrorBanner({ error }: Props) {
           </button>
         )}
         <button
+          type="button"
           className="error-dismiss"
-          onClick={() => setDismissedKey(errorKey)}
+          onClick={handleDismiss}
           aria-label="Dismiss error"
         >
           ×

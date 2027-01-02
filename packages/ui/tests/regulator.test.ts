@@ -600,12 +600,20 @@ describe("server audio mode adapter (error propagation & rollback)", () => {
     assert.equal(activeSceneId, CURATED_SCENES[0].id);
     assert.equal(announcements.at(-1), `Loaded scene ${CURATED_SCENES[0].name}`);
 
-    // Browser-only no-ops do not throw in server mode
+    // Browser-only no-ops do not throw in server mode, and master mute toggles cleanly
     adapter.setLayerPan("pb-1", 0.5);
     adapter.setLayerTone("pb-1", 0.5);
     adapter.toggleSolo("pb-1");
     adapter.setMasterWarmth(0.5);
+    assert.equal(adapter.isMasterMuted(), false);
     adapter.toggleMasterMute();
+    assert.equal(adapter.isMasterMuted(), true);
+    assert.equal(state.masterVolume, 0);
+    assert.equal(announcements.at(-1), "Master output muted");
+    adapter.toggleMasterMute();
+    assert.equal(adapter.isMasterMuted(), false);
+    assert.equal(state.masterVolume, 0.8);
+    assert.equal(announcements.at(-1), "Master output unmuted");
     await adapter.togglePause();
 
     adapter.dispose();

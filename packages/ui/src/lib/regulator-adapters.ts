@@ -68,6 +68,7 @@ export interface RegulatorModeAdapter {
   setMasterVolume(level: number): void;
   setMasterWarmth(warmth: number): void;
   toggleMasterMute(): void;
+  isMasterMuted(): boolean;
   savePreset(rawName: string): Promise<boolean>;
   loadPreset(id: string): Promise<void>;
   deletePreset(id: string): Promise<void>;
@@ -109,7 +110,10 @@ export function createBrowserAudioAdapter(deps: BrowserAdapterDeps): RegulatorMo
 
     async removeLayer(playbackId: string): Promise<void> {
       deps.setActiveSceneId(null);
+      const existing = deps.getEngine()?.getSnapshot().layers.find((l) => l.playbackId === playbackId);
+      const meta = existing ? deps.staticCatalog.sounds.find((s) => s.id === existing.soundId) : undefined;
       deps.getEngine()?.removeLayer(playbackId);
+      deps.announce(`Removed ${meta?.name ?? existing?.soundId ?? "layer"}`);
     },
 
     setLayerVolume(playbackId: string, level: number): void {
@@ -125,11 +129,27 @@ export function createBrowserAudioAdapter(deps: BrowserAdapterDeps): RegulatorMo
     },
 
     toggleMute(playbackId: string): void {
-      deps.getEngine()?.toggleMute(playbackId);
+      const engine = deps.getEngine();
+      if (!engine) return;
+      const before = engine.getSnapshot().layers.find((l) => l.playbackId === playbackId);
+      const name = before
+        ? (deps.staticCatalog.sounds.find((s) => s.id === before.soundId)?.name ?? before.soundId)
+        : "layer";
+      engine.toggleMute(playbackId);
+      const nowMuted = engine.getSnapshot().layers.find((l) => l.playbackId === playbackId)?.muted ?? false;
+      deps.announce(nowMuted ? `Muted ${name}` : `Unmuted ${name}`);
     },
 
     toggleSolo(playbackId: string): void {
-      deps.getEngine()?.toggleSolo(playbackId);
+      const engine = deps.getEngine();
+      if (!engine) return;
+      const before = engine.getSnapshot().layers.find((l) => l.playbackId === playbackId);
+      const name = before
+        ? (deps.staticCatalog.sounds.find((s) => s.id === before.soundId)?.name ?? before.soundId)
+        : "layer";
+      engine.toggleSolo(playbackId);
+      const nowSolo = engine.getSnapshot().layers.find((l) => l.playbackId === playbackId)?.solo ?? false;
+      deps.announce(nowSolo ? `Soloed ${name}` : `Unsoloed ${name}`);
     },
 
     isMuted(playbackId: string): boolean {
@@ -191,6 +211,10 @@ export function createBrowserAudioAdapter(deps: BrowserAdapterDeps): RegulatorMo
     toggleMasterMute(): void {
       const muted = deps.getEngine()?.toggleMasterMute();
       deps.announce(muted ? "Master output muted" : "Master output unmuted");
+    },
+
+    isMasterMuted(): boolean {
+      return deps.getEngine()?.getSnapshot().masterMuted ?? false;
     },
 
     async savePreset(rawName: string): Promise<boolean> {
@@ -265,6 +289,9 @@ export interface ServerAdapterDeps {
   setActiveSceneId: (id: string | null) => void;
   setStopping: (stopping: boolean) => void;
   announce: (msg: string) => void;
+  getCatalog?: () => SoundCatalog;
+  getServerPresets?: () => Preset[];
+  onMasterMutedChange?: (muted: boolean) => void;
   debounceMs?: number;
 }
 
@@ -273,6 +300,16 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
   const muteMap = new Map<string, number>();
   const volumeTimers = new Map<string, ReturnType<typeof setTimeout>>();
   let masterVolumeTimer: ReturnType<typeof setTimeout> | null = null;
+  let masterMuted = false;
+  let preMuteMasterVolume = 0.8;
+
+  const setMasterMuted = (next: boolean) => {
+    masterMuted = next;
+    deps.onMasterMutedChange?.(next);
+  };
+
+  const soundName = (soundId: string): string =>
+    deps.getCatalog?.().sounds.find((s) => s.id === soundId)?.name ?? soundId;
 
   const setError = (code: string, err: unknown, fallback: string) => {
     const error = createRegulatorError(code, err, fallback);
@@ -289,6 +326,7 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
       clearError();
       try {
         await deps.api.addLayer(soundId, 0.52);
+        deps.announce(`Added ${soundName(soundId)}`);
       } catch (err) {
         setError("layer_add_failed", err, "Could not add layer");
       }
@@ -296,9 +334,11 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
 
     async removeLayer(playbackId: string): Promise<void> {
       deps.setActiveSceneId(null);
+      const existing = deps.getServerState().layers.find((l) => l.playbackId === playbackId);
       try {
         await deps.api.removeLayer(playbackId);
         muteMap.delete(playbackId);
+        deps.announce(`Removed ${existing ? soundName(existing.soundId) : "layer"}`);
       } catch (err) {
         setError("layer_remove_failed", err, "Could not remove layer");
       }
@@ -343,13 +383,17 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
     },
 
     toggleMute(playbackId: string, currentVolume: number): void {
+      const existing = deps.getServerState().layers.find((l) => l.playbackId === playbackId);
+      const label = existing ? soundName(existing.soundId) : "layer";
       if (muteMap.has(playbackId)) {
         const prev = muteMap.get(playbackId) ?? 0.5;
         muteMap.delete(playbackId);
         adapter.setLayerVolume(playbackId, prev);
+        deps.announce(`Unmuted ${label}`);
       } else {
         muteMap.set(playbackId, currentVolume);
         adapter.setLayerVolume(playbackId, 0);
+        deps.announce(`Muted ${label}`);
       }
     },
 
@@ -374,6 +418,7 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
             setError("timer_cancel_failed", err, "Could not cancel sleep timer");
           }
         }
+        deps.announce("Stopped all layers and cleared timer.");
       } catch (err) {
         setError("stop_all_failed", err, "Could not stop layers");
       } finally {
@@ -405,12 +450,19 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
     async setDevice(deviceId: string | null): Promise<void> {
       try {
         await deps.api.setDevice(deviceId);
+        deps.announce(deviceId ? "Switched audio output device" : "Switched to default audio output device");
       } catch (err) {
         setError("device_failed", err, "Could not switch audio device");
       }
     },
 
     setMasterVolume(level: number): void {
+      if (masterMuted && level > 0) {
+        setMasterMuted(false);
+      }
+      if (!masterMuted && level > 0) {
+        preMuteMasterVolume = level;
+      }
       let prevMasterVolume = deps.getServerState().masterVolume;
       deps.setServerState((s) => {
         prevMasterVolume = s.masterVolume;
@@ -439,7 +491,22 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
     },
 
     toggleMasterMute(): void {
-      // Master mute toggle is browser-mode only
+      if (masterMuted) {
+        const restore = preMuteMasterVolume > 0 ? preMuteMasterVolume : 0.8;
+        setMasterMuted(false);
+        adapter.setMasterVolume(restore);
+        deps.announce("Master output unmuted");
+      } else {
+        const current = deps.getServerState().masterVolume;
+        preMuteMasterVolume = current > 0 ? current : 0.8;
+        setMasterMuted(true);
+        adapter.setMasterVolume(0);
+        deps.announce("Master output muted");
+      }
+    },
+
+    isMasterMuted(): boolean {
+      return masterMuted;
     },
 
     async savePreset(rawName: string): Promise<boolean> {
@@ -458,17 +525,21 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
 
     async loadPreset(id: string): Promise<void> {
       deps.setActiveSceneId(null);
+      const preset = deps.getServerPresets?.().find((p) => p.id === id);
       try {
         await deps.api.loadPreset(id);
+        deps.announce(preset ? `Loaded mix "${preset.name}"` : "Loaded saved mix");
       } catch (err) {
         setError("preset_load_failed", err, "Could not load preset");
       }
     },
 
     async deletePreset(id: string): Promise<void> {
+      const preset = deps.getServerPresets?.().find((p) => p.id === id);
       try {
         await deps.api.deletePreset(id);
         deps.setServerPresets((ps) => ps.filter((p) => p.id !== id));
+        deps.announce(preset ? `Deleted saved mix "${preset.name}"` : "Deleted saved mix");
       } catch (err) {
         setError("preset_delete_failed", err, "Could not delete preset");
       }
@@ -477,6 +548,7 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
     async setTimer(seconds: number): Promise<void> {
       try {
         await deps.api.setTimer(seconds);
+        deps.announce(`Sleep timer set for ${Math.round(seconds / 60)} minutes`);
       } catch (err) {
         setError("timer_failed", err, "Could not set sleep timer");
       }
@@ -485,6 +557,7 @@ export function createServerAudioAdapter(deps: ServerAdapterDeps): RegulatorMode
     async cancelTimer(): Promise<void> {
       try {
         await deps.api.cancelTimer();
+        deps.announce("Sleep timer cancelled");
       } catch (err) {
         setError("timer_cancel_failed", err, "Could not cancel sleep timer");
       }
